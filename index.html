@@ -102,6 +102,23 @@ canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none
 .advBonus{margin:6px 0 10px;padding:10px 12px;border:2px dashed #f5c542;border-radius:12px;background:rgba(0,0,0,.2);display:grid;gap:8px;text-align:center}
 .advBonus[hidden]{display:none}
 .advBonus p{margin:0;font-weight:700;font-size:1.05rem}
+#trip{margin-top:14px}
+.tripBox{border:3px solid var(--pri);border-radius:18px;padding:12px 14px 14px;background:var(--surface)}
+.tripBox h2{margin:0 0 2px;font-size:1.3rem}
+.tripSub{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+.tActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
+.tActs button{min-height:54px;font-size:.95rem}
+.tActs button[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+#trip label{display:block;margin:10px 0 4px;font-weight:700}
+#trip select{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+#trip .btns{margin-top:12px}
+.tripPts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--pri);color:var(--pri-ink)}
+.tripPts b{font-size:1.9rem;line-height:1}
+.tripWin{text-align:center;font-size:1.15rem;font-weight:800;margin:6px 0 10px}
+.tripCode{word-break:break-all}
+#tripOpen{width:100%}
+#trip .board{margin-bottom:8px}
+#trip .cell.lock{opacity:.6}
 button.gold{width:100%;background:#f5c542;color:#3b0f12;border:2px solid #fff3c4;box-shadow:0 2px 0 #b8860b}
 .advBig.open .advBigDoor{transform:rotateY(-118deg);pointer-events:none}
 .advCap2{margin:0 0 4px;text-align:center;font-weight:700;font-size:1.05rem}
@@ -252,6 +269,7 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <section id="game" hidden>
 <div class="me"><div><strong id="meName"></strong><small id="meInfo"></small></div><div class="big" id="meScore">0</div></div>
 <div id="homeHint" hidden><p>📲 <strong>Tipp:</strong> Lege die App auf deinen Startbildschirm, dann bleibt dein Spielstand sicher. In Chrome: Menü ⋮ und „Zum Startbildschirm hinzufügen" oder „App installieren". Beim iPhone: Teilen-Symbol und „Zum Home-Bildschirm".</p><button id="hintX">Verstanden</button></div>
+<section id="trip"></section>
 <section id="adv" hidden>
 <div class="advLights" aria-hidden="true"></div>
 <div class="advHead"><h2 id="advTitle">🌴 Adventkalender</h2></div>
@@ -623,7 +641,7 @@ $("meInfo").textContent=me.board.filter(function(x){return x.s}).length+"/9 auf 
 var st=stats();$("sDay").textContent=st.day;$("sWeek").textContent=st.week;
 if(!$("hist").hidden)renderHist();
 $("txt").value="Friends Bingo\nHeute: "+st.day+" Punkte\nDiese Woche: "+st.week+" Punkte\nLetzte Woche: "+st.last+" Punkte";
-renderTeam();renderAdv();
+renderTeam();renderAdv();renderTrip();
 }
 
 function mark(i){
@@ -712,7 +730,7 @@ var o=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.
 var req=fetch(API+path,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error)||"Fehler");return j})});
 var to=new Promise(function(_,no){setTimeout(function(){no(new Error("Zeit"))},12000)});
 return Promise.race([req,to])}
-function snapshot(){var o={};for(var k in me)if(k!=="team"&&k!=="tm"&&k!=="custom"&&k!=="tat"&&k!=="catchUp")o[k]=me[k];var t=JSON.stringify(o);return t.length>90000?"":t}
+function snapshot(){var o={};for(var k in me)if(k!=="team"&&k!=="tm"&&k!=="custom"&&k!=="tat"&&k!=="catchUp"&&k!=="trip")o[k]=me[k];var t=JSON.stringify(o);return t.length>90000?"":t}
 function myPayload(join,replace){
 var st=stats(),B=wedB(Date.now()),pb=wedPrev(B);
 return{team:me.team.code,id:me.team.id,n:me.team.name,join:!!join,replace:!!replace,bk:snapshot(),d:dstr(new Date()),dp:st.day,w:dstr(B),wp:st.week,lk:dstr(pb),lp:st.last}}
@@ -877,6 +895,163 @@ setInterval(function(){if(!document.hidden&&me&&me.team&&Date.now()-TM.last>10*6
 var ADV=[{"t": "Ein Adventkranz, egal wo: im Fenster, im Café oder im Geschäft", "e": "🦖🎄", "a": "bounce", "c": "Ein Dino schmückt den Christbaum. Er hat ein bisschen zu viel Lametta erwischt."}, {"t": "Ein Fenster mit Lichterkette oder Stern", "e": "🐱🛷", "a": "slide", "c": "Eine Katze fährt Schlitten. Bremsen hat sie nie gelernt."}, {"t": "Jemand trägt ein verpacktes Geschenk", "e": "🐧🎁", "a": "bounce", "c": "Ein Pinguin liefert ein Geschenk. Es ist ein Fisch."}, {"t": "Ein Christbaum mit Kugeln, im Fenster, im Geschäft oder auf einem Platz", "e": "⛄🕺", "a": "spin", "c": "Ein Schneemann tanzt Disco. Er schmilzt nur ein bisschen."}, {"t": "Etwas Glitzerndes in einem Schaufenster oder an einer Person", "e": "🦌🔴", "a": "pulse", "c": "Rudolphs Nase leuchtet. Heute ist wirklich Nebel."}, {"t": "Ein Nikolaus, ein Nikolosackerl oder ein Schokonikolo", "e": "🎅🛹", "a": "slide", "c": "Der Nikolaus auf dem Skateboard. Der Sack hüpft mit."}, {"t": "Jemand trinkt Punsch, Glühwein oder Tee aus einem Becher", "e": "🐶🧣", "a": "wobble", "c": "Ein Hund im Strickschal. Er sieht ein bisschen stolz aus."}, {"t": "Eine Krippe oder Weihnachtsfigur in einem Schaufenster", "e": "🐊🎅", "a": "shake", "c": "Ein Krokodil im Weihnachtsmann-Kostüm. Niemand traut sich zu fragen."}, {"t": "Jemand isst gebrannte Mandeln, Maroni oder Lebkuchen", "e": "🐭🍪", "a": "slide", "c": "Eine Maus klaut einen Keks, der größer ist als sie."}, {"t": "Ein Weihnachtsmarkt-Stand oder eine Hütte mit Lichtern", "e": "🛸🎄", "a": "float", "c": "Ein Ufo landet auf dem Christkindlmarkt. Es wollte nur einen Punsch."}, {"t": "Ein Hund oder eine Katze mit Weihnachtsdeko", "e": "🐙🎁", "a": "wobble", "c": "Ein Oktopus packt acht Geschenke gleichzeitig ein."}, {"t": "Jemand singt oder summt ein Weihnachtslied", "e": "🦆🎤", "a": "bounce", "c": "Eine Ente singt Stille Nacht. Leicht schief, aber mit Gefühl."}, {"t": "Ein Lichterbogen oder Stern über einer Straße", "e": "🐻☃️", "a": "pulse", "c": "Ein Bär baut einen Schneemann. Der Schneemann hat Angst."}, {"t": "Jemand trägt einen Weihnachtspullover", "e": "🤖🎅", "a": "shake", "c": "Ein Roboter als Weihnachtsmann. Ho. Ho. Ho. Piep."}, {"t": "Jemand ist mit mehr als drei Einkaufssackerln unterwegs", "e": "🐢🎁", "a": "slide", "c": "Eine Schildkröte bringt ein Geschenk. Es kommt nächstes Jahr an."}, {"t": "Ein Schneemann, egal ob aus Schnee, Plastik oder aufblasbar", "e": "🦄🌈", "a": "float", "c": "Ein Einhorn zieht den Schlitten. Mit Regenbogen als Zugabe."}, {"t": "Ein aufblasbarer Weihnachtsmann oder ein Lichter-Rentier", "e": "🐸☃️", "a": "bounce", "c": "Ein Frosch baut einen Schneemann. Er braucht dafür eine Leiter."}, {"t": "Jemand mit rotem oder grünem Schal oder Haube", "e": "🦖⛷️", "a": "slide", "c": "Ein Dino auf Skiern. Der Schwanz ist die Bremse."}, {"t": "Jemand hält eine Kerze, Laterne oder Wunderkerze", "e": "🐔🎄", "a": "wobble", "c": "Ein Huhn thront auf der Christbaumspitze. Es ist der neue Stern."}, {"t": "Ein Christbaum-Verkauf oder ein Baum, der transportiert wird", "e": "🚀🎅", "a": "float", "c": "Der Weihnachtsmann im Raumschiff. Heute liefert er bis zum Mond."}, {"t": "Etwas Beleuchtetes, nachdem es dunkel geworden ist", "e": "🦉🕯️", "a": "pulse", "c": "Eine Eule hält Wache in der längsten Nacht des Jahres."}, {"t": "Jemand packt Geschenke ein oder trägt eine große Schleife", "e": "🐷🍪", "a": "shake", "c": "Ein Schwein isst alle Kekse. Für den Weihnachtsmann blieb ein Brösel."}, {"t": "Jemand kauft in letzter Minute Geschenke oder einen Baum", "e": "🧝💨", "a": "shake", "c": "Ein Wichtel packt in letzter Minute noch 400 Geschenke ein."}, {"t": "Jemand wünscht jemandem Frohe Weihnachten", "e": "🦖🐱🦌🎅", "a": "slide", "c": "Die große Weihnachtsparade: Dino, Katze, Rentier und Weihnachtsmann. Frohe Weihnachten!"}];
 var DAY=[{"t": "Jemand trägt eine Sonnenbrille, obwohl keine Sonne scheint", "e": "😎🌧️", "a": "shake", "c": "Ein Regentropfen mit Sonnenbrille. Er findet sich sehr cool.", "b": "Zwei Leute mit Sonnenbrille, die sich unterhalten"}, {"t": "Ein Hund wartet geduldig vor einem Geschäft", "e": "🐶⏳", "a": "pulse", "c": "Ein Hund zählt die Sekunden. Er ist bei 4000.", "b": "Zwei Hunde warten vor demselben Geschäft"}, {"t": "Jemand macht ein Foto vom Essen", "e": "📸🍝", "a": "bounce", "c": "Die Nudeln posieren. Sie wollen berühmt werden.", "b": "Jemand steigt auf einen Sessel für das Essensfoto"}, {"t": "Jemand tanzt, obwohl keine Musik läuft", "e": "🕺🦆", "a": "wobble", "c": "Eine Ente tanzt mit. Sie hat keinen Rhythmus, aber viel Gefühl.", "b": "Zwei Menschen tanzen zusammen ohne Musik"}, {"t": "Ein Kind zeigt ganz begeistert auf etwas", "e": "🧒✨", "a": "pulse", "c": "Ein Funkeln wird entdeckt. Es fühlt sich geehrt.", "b": "Ein Erwachsener zeigt genauso begeistert mit"}, {"t": "Jemand trägt ein Bandshirt", "e": "🎸👕", "a": "shake", "c": "Ein T-Shirt gibt ein Konzert. Nur der Kragen klatscht.", "b": "Zwei Leute mit Shirts von derselben Band"}, {"t": "Ein Pärchen macht ein Selfie", "e": "🤳💕", "a": "bounce", "c": "Ein Handy macht ein Selfie von sich selbst. Es ist zufrieden.", "b": "Ein Pärchen macht ein Selfie mit Hund"}, {"t": "Jemand liest in der Öffentlichkeit ein Buch", "e": "📖🐛", "a": "float", "c": "Ein Bücherwurm liest mit. Er ist schon bei Seite 300.", "b": "Jemand lacht laut beim Lesen"}, {"t": "Jemand isst ein Eis", "e": "🍦🐧", "a": "wobble", "c": "Ein Pinguin hält ein Eis. Ihm ist es nicht kalt genug.", "b": "Jemand isst ein Eis mit drei oder mehr Kugeln"}, {"t": "Jemand trägt etwas in Neonfarben", "e": "🟢🦄", "a": "spin", "c": "Ein Einhorn in Neongrün. Man sieht es sogar im Dunkeln.", "b": "Eine Person komplett in Neonfarben"}, {"t": "Eine Gruppe lacht laut zusammen", "e": "😂🎈", "a": "bounce", "c": "Ein Luftballon lacht so sehr, dass er fast platzt.", "b": "Jemand lacht so, dass er sich festhalten muss"}, {"t": "Jemand trägt einen Hut", "e": "🎩🐇", "a": "float", "c": "Ein Hase kommt aus dem Hut. Er wollte eigentlich nur schlafen.", "b": "Ein Hut mit Feder, Blume oder Anstecker"}, {"t": "Jemand fährt mit dem Rad und klingelt", "e": "🚲🔔", "a": "slide", "c": "Eine Glocke fährt Fahrrad. Sie klingelt bei jeder Kurve.", "b": "Ein Fahrrad mit Korb voller Blumen oder Einkäufe"}, {"t": "Ein Hund mit Halstuch oder Pullover", "e": "🐕🧣", "a": "wobble", "c": "Ein Hund im Schal. Er ist der Star der Straße.", "b": "Ein Hund mit Schuhen"}, {"t": "Jemand trinkt Kaffee im Gehen", "e": "☕🚶", "a": "slide", "c": "Ein Kaffee geht spazieren. Er ist sehr wach.", "b": "Jemand balanciert zwei Kaffees und ein Gebäck"}, {"t": "Jemand singt leise vor sich hin", "e": "🎵🐦", "a": "float", "c": "Ein Vogel singt die zweite Stimme.", "b": "Jemand singt laut und ohne Kopfhörer im Freien"}, {"t": "Ein Straßenkünstler oder eine Straßenmusikerin", "e": "🎻🐻", "a": "pulse", "c": "Ein Bär spielt Geige. Das Publikum ist begeistert.", "b": "Jemand bleibt stehen und gibt Geld"}, {"t": "Jemand trägt Kopfhörer und nickt im Takt", "e": "🎧🐢", "a": "bounce", "c": "Eine Schildkröte hört Techno. Sie ist trotzdem langsam.", "b": "Jemand singt mit Kopfhörern laut mit"}, {"t": "Jemand trägt ein Outfit in nur einer Farbe", "e": "🟣🍇", "a": "spin", "c": "Eine Traube im passenden Outfit. Sehr stilsicher.", "b": "Zwei Leute, die farblich zusammenpassen"}, {"t": "Jemand trägt Blumen", "e": "💐🐝", "a": "float", "c": "Eine Biene fliegt hinterher. Sie hat sich verliebt.", "b": "Jemand bekommt die Blumen überreicht"}, {"t": "Ein Baby schaut dich direkt an", "e": "👶👀", "a": "pulse", "c": "Ein Baby macht große Augen. Es hat dich durchschaut.", "b": "Das Baby lacht dich an"}, {"t": "Jemand spielt draußen mit einem Ball", "e": "⚽🐶", "a": "bounce", "c": "Ein Hund hat den Ball. Er gibt ihn nie wieder her.", "b": "Ein Hund spielt mit"}, {"t": "Jemand macht ein Nickerchen", "e": "😴☁️", "a": "float", "c": "Eine Wolke schläft mit. Sie schnarcht leise.", "b": "Jemand schläft mit offenem Mund"}, {"t": "Jemand trägt bunte Socken", "e": "🧦🌈", "a": "wobble", "c": "Zwei Socken suchen ihren Partner. Sie sind optimistisch.", "b": "Jemand trägt zwei verschiedene Socken"}, {"t": "Jemand trägt eine Pflanze", "e": "🪴🚶", "a": "slide", "c": "Eine Pflanze geht spazieren. Endlich frische Luft.", "b": "Jemand fährt mit Pflanze auf dem Fahrrad"}, {"t": "Jemand fotografiert ein Gebäude", "e": "🏛️📷", "a": "pulse", "c": "Ein Haus posiert. Es hat seine beste Seite gezeigt.", "b": "Jemand liegt am Boden für das perfekte Foto"}, {"t": "Zwei Menschen umarmen sich", "e": "🤗🐻", "a": "bounce", "c": "Zwei Bären umarmen sich. Es dauert sehr lange.", "b": "Eine Gruppenumarmung"}, {"t": "Ein Vogel stiehlt Essen", "e": "🐦🥨", "a": "shake", "c": "Ein Spatz hat eine Brezel. Sie ist größer als er.", "b": "Jemand versucht, das Essen zu verteidigen"}, {"t": "Jemand trägt eine Schürze oder Kochmütze", "e": "👩‍🍳🥞", "a": "spin", "c": "Ein Palatschinken fliegt durch die Luft. Gelandet!", "b": "Jemand kocht oder grillt draußen"}, {"t": "Jemand liest eine Speisekarte sehr lange", "e": "📜🐌", "a": "slide", "c": "Eine Schnecke liest die Karte. Sie nimmt dann doch das Übliche.", "b": "Jemand fragt die Bedienung nach einer Empfehlung"}, {"t": "Ein Haustier schaut aus dem Fenster", "e": "🐈🪟", "a": "pulse", "c": "Eine Katze überwacht die Straße. Alles unter Kontrolle.", "b": "Zwei Haustiere in einem Fenster"}, {"t": "Jemand trägt ein Fußball- oder Sporttrikot", "e": "👕⚽", "a": "bounce", "c": "Ein Trikot schießt ein Tor. Ganz allein.", "b": "Eine ganze Gruppe in Trikots"}, {"t": "Jemand trägt einen Rucksack mit Anstecker oder Anhänger", "e": "🎒🦖", "a": "wobble", "c": "Ein kleiner Dino reist im Rucksack. Er sieht die Welt.", "b": "Ein Rucksack mit mehr als 5 Anhängern"}, {"t": "Jemand winkt jemandem zu", "e": "👋🐙", "a": "wobble", "c": "Ein Oktopus winkt. Mit allen acht Armen.", "b": "Jemand winkt dir zu"}, {"t": "Jemand isst ein Kipferl, Croissant oder Brezel im Gehen", "e": "🥐🐿️", "a": "slide", "c": "Ein Eichhörnchen hat ein Kipferl. Es teilt nicht.", "b": "Jemand teilt sein Gebäck"}, {"t": "Jemand trägt Gummistiefel", "e": "🥾🐸", "a": "bounce", "c": "Ein Frosch springt durch eine Lacke. Platsch!", "b": "Jemand springt absichtlich in eine Lacke"}, {"t": "Ein Auto oder Fahrrad in einer lustigen Farbe", "e": "🚗🌸", "a": "slide", "c": "Ein rosa Auto. Es fühlt sich wunderschön.", "b": "Ein Fahrzeug mit Aufklebern übersät"}, {"t": "Jemand macht Dehnübungen im Freien", "e": "🧘🐱", "a": "float", "c": "Eine Katze macht Yoga. Sie kann das schon ihr ganzes Leben.", "b": "Jemand macht einen Handstand oder ein Rad"}, {"t": "Jemand trägt einen großen Blumenstrauß oder Luftballon", "e": "🎈🎉", "a": "float", "c": "Ein Luftballon will davonfliegen. Er wird gut festgehalten.", "b": "Jemand mit mehr als drei Luftballons"}, {"t": "Zwei Menschen tragen fast das gleiche Outfit", "e": "👯👖", "a": "shake", "c": "Zwei Jeans treffen sich. Peinlich!", "b": "Die beiden kennen sich nicht"}];
 var ADVB=["Ein Adventkranz mit schon zwei brennenden Kerzen", "Eine Lichterkette, die blinkt", "Jemand trägt mehr als ein Geschenk", "Ein Christbaum mit Lametta", "Eine Person mit Glitzer im Gesicht", "Ein Krampus", "Jemand trinkt zwei Becher gleichzeitig", "Ein Tier in der Krippe, das nicht hineingehört", "Jemand teilt seine Maroni", "Ein Stand mit Kitsch, den niemand braucht", "Ein Haustier mit Weihnachtsmütze", "Mehrere Leute singen zusammen", "Ein Lichterbogen in einer anderen Farbe als Gelb", "Zwei Leute im Weihnachtspullover", "Jemand trägt Sackerl in beiden Händen und eines unter dem Arm", "Ein Schneemann mit Karottennase", "Ein Rentier mit roter Nase", "Rot und grün an derselben Person", "Mehr als drei Kerzen oder Laternen auf einmal", "Jemand trägt einen Christbaum allein", "Ein ganzes Haus voller Lichter", "Ein Geschenk, das größer ist als die Person", "Jemand rennt mit Einkäufen", "Jemand wünscht dir Frohe Weihnachten"];
+/* ---------- Ausflug-Bingo ---------- */
+var ACTS={wandern:{n:"Wandern",e:"🥾"},stadt:{n:"Stadtausflug",e:"🏙️"},see:{n:"See & Strand",e:"🏖️"},ski:{n:"Skifahren & Rodeln",e:"⛷️"}};
+var SEAS={wi:"Winter",fr:"Frühling",so:"Sommer",he:"Herbst"};
+var TRIPT={"wandern": {"a": ["Ein Gipfelkreuz", "Jemand macht ein Gipfelfoto mit ausgestreckten Armen", "Jemand beschwert sich über die Gehzeit auf dem Wegweiser", "Ein Hund, der schneller oben ist als alle anderen", "Jemand fragt „Wie weit ist es noch?“", "Jemand packt eine Jause oder Wurstsemmel aus", "Eine Hütte mit Fahne", "Jemand grüßt mit „Servus“ oder „Griaß di“", "Ein Bankerl mit Aussicht", "Jemand trägt Wanderstöcke, benutzt sie aber nicht", "Ein Kind in einer Rückentrage", "Eine Seilbahn oder ein Lift", "Jemand bindet sich die Schuhe neu", "Ein Vogel kreist über euch", "Ein Marterl oder eine kleine Kapelle am Weg", "Jemand rutscht aus und fängt sich wieder"], "wi": ["Ein Gipfelkreuz mit Schnee oder Raureif", "Eine Hütte mit Rauch aus dem Kamin", "Jemand trinkt Tee aus der Thermoskanne", "Eiszapfen", "Tierspuren im Schnee", "Jemand mit Schneeschuhen", "Jemand zieht eine Rodel hinter sich her", "Jemand wirft einen Schneeball", "Kaiserschmarrn oder Germknödel auf der Hütte", "Jemand hat rote Backen vor Kälte"], "fr": ["Krokusse oder Schneeglöckchen am Weg", "Schneereste neben einer grünen Wiese", "Ein Bach mit ganz viel Wasser", "Ein Schmetterling", "Jemand zieht unterwegs die Jacke aus", "Eine matschige Stelle, um die alle herumgehen", "Ein Kuckuck ruft", "Ein Lamm oder ein Kalb"], "so": ["Kühe auf der Alm", "Kuhglocken bimmeln", "Jemand kühlt sich in einem Bach ab", "Ein Murmeltier pfeift oder schaut aus dem Bau", "Jemand mit Sonnenhut", "Heidelbeeren oder Walderdbeeren am Weg", "Ein Gewitter am Horizont", "Jemand macht Pause im Schatten", "Buttermilch oder Almdudler auf der Hütte"], "he": ["Bunte Bäume oder goldene Lärchen", "Nebel im Tal, oben Sonne", "Pilze am Wegrand", "Jemand sammelt Kastanien oder Nüsse", "Geschmückte Kühe beim Almabtrieb", "Jemand trägt Haube, obwohl die Sonne scheint", "Der Wind zerzaust allen die Haare", "Kürbisse bei einem Bauernhof"]}, "stadt": {"a": ["Ein Straßenmusiker oder eine Straßenmusikerin", "Touristen mit einem Stadtplan aus Papier", "Jemand fotografiert eine Taube", "Ein berühmtes Gebäude mit Baugerüst", "Ein Souvenirladen mit ganz seltsamen Souvenirs", "Ihr verlauft euch, wenigstens ein bisschen", "Eine Statue mit einer Taube auf dem Kopf", "Ein Café mit einer Schlange davor", "Jemand wirft eine Münze in einen Brunnen", "Ein Fiaker, eine Kutsche oder ein Sightseeing-Bus", "Jemand mit Selfie-Stick", "Jemand isst im Gehen", "Ein Graffiti, das euch gefällt", "Eine Reisegruppe folgt einem Schirm oder einer Fahne", "Jemand fragt nach dem Weg", "Jemand sitzt in einem Museum und ruht die Füße aus"], "wi": ["Ein Weihnachtsmarkt oder Punschstand", "Ein Eislaufplatz", "Ein Maronistand", "Jemand tippt mit Handschuhen am Handy", "Ein Schaufenster mit Weihnachtsdeko", "Jemand trägt Ohrenschützer", "Atemwolken in der kalten Luft", "Lichter, die schon am Nachmittag leuchten"], "fr": ["Jemand sitzt zum ersten Mal draußen im Café", "Ein blühender Baum", "Eine Schlange vor dem Eisgeschäft", "Jemand trägt die Sonnenbrille im Haar", "Tulpen in einem Park", "Ein Regenschauer, und alle flüchten unter ein Vordach"], "so": ["Jemand kühlt die Füße in einem Brunnen", "Eis mit einer Riesenportion", "Jemand sitzt im Schatten unter einem Baum", "Ein Straßenfest oder Open-Air", "Jemand fächelt sich Luft zu", "Kinder spielen in einem Wasserspiel"], "he": ["Laub auf dem Gehsteig", "Jemand mit Schal und Kaffee zum Mitnehmen", "Kürbisdeko vor einem Geschäft", "Ein Maronistand", "Ein Regenschirm, den der Wind umstülpt", "Jemand trinkt Sturm"]}, "see": {"a": ["Ein Schwan", "Jemand lässt Steine übers Wasser hüpfen", "Ein Boot oder Tretboot", "Ein langer Steg", "Ein Hund geht ins Wasser", "Jemand fotografiert das Wasser", "Jemand liest am Ufer", "Ein Segelboot", "Eine Möwe", "Jemand angelt", "Jemand sitzt am Steg und lässt die Beine baumeln", "Enten, die etwas zu fressen wollen"], "wi": ["Ein zugefrorener oder halb gefrorener See", "Jemand geht eisbaden", "Nebel über dem Wasser", "Eisschollen am Ufer", "Eine leere Liegewiese mit Schnee", "Jemand mit Thermoskanne am Ufer", "Eisstockschießen oder Eislaufen", "Spuren im Schnee am Ufer"], "fr": ["Jemand testet mit der Zehe das kalte Wasser", "Entenküken", "Erste Badegäste mit Jacke", "Ein Boot wird ins Wasser gelassen", "Ein blühender Baum am Ufer", "Jemand liegt mit Pulli in der Sonne"], "so": ["Jemand springt vom Steg", "Eine Luftmatratze in Tierform", "Jemand cremt sich ein", "Jemand hat einen Sonnenbrand", "Pommes oder Eis vom Kiosk", "Eine Sandburg", "Ein SUP-Board", "Ein Wasserball", "Jemand schläft auf dem Handtuch"], "he": ["Bunte Blätter auf dem Wasser", "Nebel am Morgen über dem See", "Leere Liegestühle", "Jemand geht trotzdem schwimmen", "Zugvögel ziehen vorbei", "Jemand lässt einen Drachen steigen"]}, "ski": {"a": ["Jemand fällt beim Lift hin", "Eine Skischulgruppe im Entenmarsch", "Ein Pistenbully", "Jemand tanzt beim Après-Ski", "Germknödel oder Kaiserschmarrn", "Jemand verliert einen Handschuh oder Stock", "Ein lustiger Helm mit Ohren oder Hörnern", "Ein Schlepplift", "Jemand liegt im Liegestuhl in der Sonne", "Ein Gipfelselfie", "Jemand fährt im Pflug", "Jemand macht einen Schneeengel", "Eine Schneekanone", "Jemand trinkt Jagatee oder Glühwein", "Ein Snowboarder sitzt mitten auf der Piste", "Jemand rodelt", "Schlagermusik aus einer Hütte", "Jemand hat Skibrillen-Bräune im Gesicht", "Jemand trägt die Ski falsch herum auf der Schulter", "Jemand stellt sich in der Liftschlange vor"], "fr": ["Jemand fährt im T-Shirt Ski", "Sulzschnee und Wasserlacken auf der Piste", "Grüne Wiesen neben der Piste", "Jemand sonnt sich mit Skischuhen auf der Terrasse"]}};
+var tripSel=-1,tripForm={act:"wandern",st:0,days:1,name:"",code:""},tripOpen=false,tripJoin=null,tripPushT=0,tripLeaveT=0,tripBusy=false;
+function seasonOf(d){var m=d.getMonth();return m===11||m<2?"wi":m<5?"fr":m<8?"so":"he"}
+function tripParse(code){
+var m=/^aus-([a-z]+)-(\d{4})(\d{2})(\d{2})-([1-7])-[a-z0-9]{4}$/.exec(String(code||"").trim().toLowerCase());
+if(!m||!ACTS[m[1]])return null;
+var st=new Date(+m[2],+m[3]-1,+m[4]),en=new Date(+m[2],+m[3]-1,+m[4]);en.setDate(en.getDate()+(+m[5]));
+return{code:m[0],act:m[1],start:st.getTime(),end:en.getTime(),days:+m[5],sea:seasonOf(st),sk:dstr(st)}}
+function tripPool(tr){var q=TRIPT[tr.act];return q.a.concat(q[tr.sea]||[])}
+function tripBoard(tr,excl){
+var pool=tripPool(tr).filter(function(t){return(excl||[]).indexOf(t)<0});if(pool.length<9)pool=tripPool(tr);
+var b=[];while(b.length<9&&pool.length)b.push({t:pool.splice(rnd(pool.length),1)[0],s:0});return b}
+function tLines(b){return LINES.filter(function(l){return l.every(function(i){return b[i].s})}).length}
+function tRing(b){return RING.every(function(i){return b[i].s})}
+function tPts(b){var x=b.filter(function(c){return c.s}).length+tLines(b)*2;if(tRing(b))x+=4;if(b.every(function(c){return c.s}))x+=5;return x}
+function tTotal(){return me.trip.banked+tPts(me.trip.board)}
+function tPhase(tr){var n=Date.now();return n<tr.start?"vor":n<tr.end?"los":"aus"}
+function tLabel(o){return ACTS[o.act].e+" "+ACTS[o.act].n+(o.act==="ski"?"":" im "+SEAS[o.sea])}
+function tDay(ts){var d=new Date(ts);return wdn(d)+" "+d.getDate()+"."+(d.getMonth()+1)+"."}
+function tSpan(o){return o.days>1?tDay(o.start)+" bis "+tDay(o.end-1):tDay(o.start)}
+function tName(v){return String(v||"").replace(/\s+/g," ").trim().slice(0,20)}
+function tFormInfo(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+tripForm.st);return{act:tripForm.act,sea:seasonOf(d),start:d.getTime(),days:tripForm.days,end:0}}
+function tripLink(tr){return location.origin+location.pathname+"?ausflug="+tr.code}
+function tRows(tr){
+var rows=(tr.tm||[]).filter(function(m){return m.id!==tr.id}).map(function(m){return{n:m.n,v:m.p,you:false}});
+rows.push({n:tr.name,v:tr.pts,you:true});return sortRows(rows)}
+function renderTrip(){
+var box=$("trip");if(!box||!me)return;
+var tr=me.trip,h="";
+if(tripJoin&&!(tr&&tr.code===tripJoin.code)){
+var j=tripJoin,over=Date.now()>=j.end;
+h='<div class="tripBox"><h2>Ausflug-Bingo</h2><p class="tripSub">'+esc(tLabel(j))+' · '+esc(tSpan(j))+'</p>';
+if(over)h+='<p>Dieser Ausflug ist schon vorbei.</p><div class="btns" style="grid-template-columns:1fr"><button data-t="nojoin">Schließen</button></div>';
+else{h+='<p style="margin:0">Du bist eingeladen! Du bekommst eine eigene Ausflugs-Karte. Deine normale Karte bleibt, wie sie ist.</p>';
+if(tr&&tPhase(tr)!=="aus")h+='<p class="note">Du spielst gerade bei einem anderen Ausflug mit. Wenn du hier mitspielst, endet der andere für dich.</p>';
+h+='<label for="tripName">Dein Name beim Ausflug</label><input id="tripName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname" value="'+esc(tripForm.name)+'">';
+h+='<div class="btns"><button class="primary" data-t="join"'+(tripBusy?' disabled':'')+'>Mitspielen</button><button data-t="nojoin">Nein danke</button></div>'}
+box.innerHTML=h+'</div>';return}
+if(!tr){
+if(!tripOpen){box.innerHTML='<button id="tripOpen" data-t="open">🥾 Ausflug-Bingo starten</button>';return}
+var fi=tFormInfo();
+h='<div class="tripBox"><h2>🥾 Ausflug-Bingo</h2><p class="tripSub">Für einen Ausflug mit der Gruppe: eigene Karte und eigenes Ranking, nur für ein paar Tage. Deine normale Karte bleibt, wie sie ist.</p>';
+h+='<label>Was macht ihr?</label><div class="tActs">';
+for(var a in ACTS)h+='<button data-act="'+a+'" aria-pressed="'+(tripForm.act===a?"true":"false")+'">'+ACTS[a].e+' '+esc(ACTS[a].n)+'</button>';
+h+='</div><label for="tripStart">Wann geht es los?</label><select id="tripStart">';
+["heute","morgen","übermorgen"].forEach(function(t,i){var d=new Date();d.setDate(d.getDate()+i);h+='<option value="'+i+'"'+(tripForm.st===i?' selected':'')+'>'+t+' ('+tDay(d.getTime())+')</option>'});
+h+='</select><label for="tripDays">Wie lange?</label><select id="tripDays">';
+for(var n=1;n<=7;n++)h+='<option value="'+n+'"'+(tripForm.days===n?' selected':'')+'>'+(n===1?'1 Tag':n===7?'1 Woche':n+' Tage')+'</option>';
+h+='</select><label for="tripName">Dein Name beim Ausflug</label><input id="tripName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname" value="'+esc(tripForm.name)+'">';
+h+='<p class="note" id="tripPrev">Aufgaben passend zu: '+esc(tLabel(fi))+'</p>';
+h+='<div class="btns"><button class="primary" data-t="create"'+(tripBusy?' disabled':'')+'>Ausflug erstellen</button><button data-t="close">Abbrechen</button></div>';
+h+='<label for="tripCode">Oder: Ausflug-Code von Freunden</label><div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="tripCode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="aus-…" value="'+esc(tripForm.code)+'"><button data-t="code">Weiter</button></div>';
+box.innerHTML=h+'</div>';return}
+var ph=tPhase(tr),rows=tRows(tr);
+h='<div class="tripBox"><h2>'+esc(tLabel(tr))+'</h2><p class="tripSub">'+esc(tSpan(tr))+' · '+(ph==="vor"?"startet "+esc(tDay(tr.start)):ph==="los"?"läuft bis "+(tr.days>1?esc(tDay(tr.end-1))+" ":"")+"24:00":"vorbei")+'</p>';
+if(ph==="aus"){var w=rows.filter(function(x){return x.r===1&&x.v>0});
+h+='<p class="tripWin">🏁 Der Ausflug ist vorbei!<br>'+(w.length?'🏆 Gewonnen hat '+w.map(function(x){return esc(x.n)+(x.you?' (du)':'')}).join(" und ")+' mit '+w[0].v+' Punkten':'Niemand hat Punkte gesammelt.')+'</p>'}
+h+='<div class="tripPts"><span>'+(ph==="aus"?"Deine Punkte":"Deine Ausflugs-Punkte")+'<br><small>'+tr.board.filter(function(c){return c.s}).length+'/9 auf der Karte · '+tLines(tr.board)+' Reihen</small></span><b>'+tr.pts+'</b></div>';
+if(ph!=="aus"){
+h+='<div class="board">'+tr.board.map(function(c,i){return '<button class="cell'+(i===tripSel?' sel':'')+(ph==="vor"?' lock':'')+'" data-ti="'+i+'" aria-pressed="'+(c.s?'true':'false')+'"><span>'+(c.s?'✓ ':'')+esc(c.t)+'</span><span class="pp">1</span></button>'}).join("")+'</div>';
+var c=tr.board[tripSel];
+if(c){if(c.s)h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button data-t="undo">Zurücknehmen</button><button data-t="sclose">Schließen</button></div></div>';
+else if(ph==="vor")h+='<div class="card"><p class="task">'+esc(c.t)+'</p><p class="note" style="margin:0">Abhaken geht ab '+esc(tDay(tr.start))+'</p><button data-t="sclose">Schließen</button></div>';
+else h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button class="primary" data-t="seen">Gesehen</button><button data-t="swap"'+(tr.skips<1?' disabled':'')+'>Tauschen ('+tr.skips+')</button></div><button data-t="sclose">Schließen</button></div>'}}
+h+='<h3>Ranking</h3><ol class="rank" style="list-style:none;margin:0;padding:0">'+rankHtml(rows)+'</ol>';
+var t=tr.last?new Date(tr.last):null;
+h+='<p class="note" style="margin-top:4px">'+(tr.err?esc(tr.err)+' ':t?'Aktualisiert um '+hm(t)+' Uhr. ':'')+(rows.length<2&&ph!=="aus"?'Noch niemand dabei? Lade deine Freunde ein! ':'')+'Code: <span class="tripCode">'+esc(tr.code)+'</span></p>';
+if(ph!=="aus")h+='<div class="btns"><button class="primary" data-t="share">Freunde einladen</button><button data-t="ref">Aktualisieren</button></div><button data-t="leave" style="width:100%;margin-top:8px">'+(tripLeaveT?'Wirklich verlassen? Nochmal tippen':'Ausflug verlassen')+'</button>';
+else h+='<div class="btns"><button data-t="ref">Aktualisieren</button><button class="primary" data-t="end">Ausflug schließen</button></div>';
+box.innerHTML=h+'</div>'}
+function tripPayload(tr,join){return{team:tr.code,id:tr.id,n:tr.name,join:!!join,replace:false,bk:"1",d:tr.sk,dp:tr.pts,w:tr.sk,wp:tr.pts,lk:"",lp:0}}
+function tripPush(){var tr=me&&me.trip;if(!tr||!API)return Promise.resolve();if(tr.sent===tr.pts)return Promise.resolve();
+var v=tr.pts;return api("/sync",tripPayload(tr,false)).then(function(){tr.sent=v;save()})}
+function tripSched(){clearTimeout(tripPushT);tripPushT=setTimeout(function(){tripPush().then(tripPull).catch(function(){})},4000)}
+function tripPull(){var tr=me&&me.trip;if(!tr||!API)return Promise.resolve();
+return api("/state?team="+encodeURIComponent(tr.code)).then(function(j){if(me.trip!==tr)return;
+tr.tm=(j.members||[]).map(function(m){return{id:m.id,n:m.n,p:m.w===tr.sk?m.wp:0}});tr.last=Date.now();tr.err="";save()
+}).catch(function(){tr.err="Keine Verbindung. Es gilt der zuletzt geladene Stand."}).then(function(){render()})}
+function tripEnter(code,name){
+var info=tripParse(code);if(!info){toast("Dieser Ausflug-Code passt nicht");return}
+if(Date.now()>=info.end){toast("Dieser Ausflug ist schon vorbei");return}
+name=tName(name);if(!name){toast("Bitte einen Namen eingeben");return}
+var tr={code:info.code,act:info.act,start:info.start,end:info.end,days:info.days,sea:info.sea,sk:info.sk,id:rid(),name:name,found:[],banked:0,pts:0,sent:-1,skips:3,tm:[],last:0,err:""};
+tr.board=tripBoard(tr);tripBusy=true;render();
+var old=me.trip;
+api("/sync",tripPayload(tr,true)).then(function(){
+tr.sent=0;if(old&&old.code!==tr.code)api("/leave",{team:old.code,id:old.id,n:old.name}).catch(function(){});
+me.trip=tr;me.tripName=name;tripJoin=null;tripOpen=false;tripSel=-1;save();
+try{if(/[?&]ausflug=/.test(location.search))history.replaceState(null,"",location.pathname)}catch(e){}
+toast("Du bist beim Ausflug dabei!");tripPull()
+}).catch(function(e){toast(e.message==="vergeben"?"Diesen Namen gibt es beim Ausflug schon. Nimm bitte einen anderen.":e.message==="voll"?"Der Ausflug ist voll":"Hat nicht geklappt. Bitte nochmal versuchen.")
+}).then(function(){tripBusy=false;render()})}
+function tripCreate(){
+var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+tripForm.st);
+tripEnter("aus-"+tripForm.act+"-"+dstr(d).replace(/-/g,"")+"-"+tripForm.days+"-"+rid().slice(0,4),tripForm.name)}
+function tripCopy(text){
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){toast("Link kopiert. Jetzt in WhatsApp einfügen.")},function(){window.prompt("Link kopieren:",text)});
+else window.prompt("Link kopieren:",text)}
+function tripShare(){var tr=me.trip,u=tripLink(tr),t="Ausflug-Bingo: "+tLabel(tr)+", "+(tr.days>1?tDay(tr.start)+" bis "+tDay(tr.end-1):tDay(tr.start))+". Spiel mit:";
+if(navigator.share)navigator.share({title:"Ausflug-Bingo",text:t,url:u}).catch(function(){});else tripCopy(t+" "+u)}
+function tripMark(i){
+var tr=me.trip,c=tr.board[i];if(!c||c.s||tPhase(tr)!=="los")return;
+var before=tTotal(),lb=tLines(tr.board),rb=tRing(tr.board);
+c.s=1;tr.found.push(c.t);
+var after=tTotal(),d=after-before,la=tLines(tr.board),ra=tRing(tr.board);tripSel=-1;
+if(tr.board.every(function(x){return x.s})){tr.banked=after;tr.board=tripBoard(tr,tr.found);bingo("Karte voll!","+"+d+" Punkte, neue Ausflugs-Karte",2)}
+else if(ra&&!rb)bingo("Kreis!","Alle Randfelder: +4 Bonus",3);
+else if(la>lb)bingo("Bingo!","Reihe voll: +"+(la-lb)*2+" Bonus",1);
+else toast("+"+d+" Punkte");
+tr.pts=tTotal();save();render();tripSched()}
+function tripUnmark(i){
+var tr=me.trip,c=tr.board[i];if(!c||!c.s||tPhase(tr)!=="los")return;
+var before=tTotal();c.s=0;tr.found=tr.found.filter(function(t){return t!==c.t});
+tr.pts=tTotal();tripSel=-1;save();render();tripSched();toast((tr.pts-before)+" Punkte")}
+function tripSwap(i){
+var tr=me.trip,c=tr.board[i];if(!c||c.s||tr.skips<1)return;
+var on=tr.board.map(function(x){return x.t}),a=tripPool(tr).filter(function(t){return on.indexOf(t)<0&&tr.found.indexOf(t)<0});
+if(!a.length)a=tripPool(tr).filter(function(t){return on.indexOf(t)<0});
+if(!a.length){toast("Keine weitere Aufgabe verfügbar");return}
+c.t=a[rnd(a.length)];tr.skips--;tripSel=-1;save();render()}
+$("trip").addEventListener("input",function(e){var id=e.target.id;if(id==="tripName")tripForm.name=e.target.value;else if(id==="tripCode")tripForm.code=e.target.value});
+$("trip").addEventListener("change",function(e){var id=e.target.id;
+if(id==="tripDays")tripForm.days=+e.target.value;
+else if(id==="tripStart"){tripForm.st=+e.target.value;var pv=$("tripPrev");if(pv)pv.textContent="Aufgaben passend zu: "+tLabel(tFormInfo())}});
+$("trip").addEventListener("click",function(e){
+var b=e.target.closest?e.target.closest("[data-t],[data-ti],[data-act]"):null;if(!b||b.disabled)return;
+if(b.hasAttribute("data-act")){tripForm.act=b.getAttribute("data-act");render();return}
+if(b.hasAttribute("data-ti")){var i=+b.getAttribute("data-ti");tripSel=tripSel===i?-1:i;render();return}
+var a=b.getAttribute("data-t"),tr=me.trip;
+if(a==="open"){tripOpen=true;if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||"";render()}
+else if(a==="close"){tripOpen=false;render()}
+else if(a==="create")tripCreate();
+else if(a==="code"){var info=tripParse(tripForm.code);if(!info){toast("Dieser Ausflug-Code passt nicht");return}tripJoin=info;render()}
+else if(a==="join")tripEnter(tripJoin.code,tripForm.name);
+else if(a==="nojoin"){tripJoin=null;try{history.replaceState(null,"",location.pathname)}catch(x){}render()}
+else if(!tr)return;
+else if(a==="seen")tripMark(tripSel);
+else if(a==="undo")tripUnmark(tripSel);
+else if(a==="swap")tripSwap(tripSel);
+else if(a==="sclose"){tripSel=-1;render()}
+else if(a==="share")tripShare();
+else if(a==="ref")tripPush().then(tripPull).catch(function(){tripPull()});
+else if(a==="leave"){if(!tripLeaveT){tripLeaveT=setTimeout(function(){tripLeaveT=0;render()},4000);render();return}
+clearTimeout(tripLeaveT);tripLeaveT=0;api("/leave",{team:tr.code,id:tr.id,n:tr.name}).catch(function(){});me.trip=null;tripSel=-1;save();render();toast("Ausflug verlassen")}
+else if(a==="end"){me.trip=null;tripSel=-1;save();render()}});
+function tripStart(){
+var q=location.search.match(/[?&]ausflug=([a-z0-9-]+)/i),info=q?tripParse(q[1]):null;
+if(info&&!(me.trip&&me.trip.code===info.code)){tripJoin=info;if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||(me.trip&&me.trip.name)||""}
+else if(q){try{history.replaceState(null,"",location.pathname)}catch(e){}}
+if(me.trip){if(me.trip.sent!==me.trip.pts)tripPush().catch(function(){});tripPull()}
+render();if(tripJoin){try{$("trip").scrollIntoView({block:"start"})}catch(e){}}}
+setInterval(function(){var tr=me&&me.trip;if(!tr||document.hidden)return;var ph=tPhase(tr);
+if((ph!=="aus"&&Date.now()-(tr.last||0)>120000)||(ph==="aus"&&(tr.last||0)<tr.end)){tr.last=Date.now();tripPull()}else if(ph==="aus"&&tripSel>=0){tripSel=-1;render()}},30000);
+document.addEventListener("visibilitychange",function(){var tr=me&&me.trip;if(!document.hidden&&tr&&Date.now()-(tr.last||0)>60000)tripPull()});
 /* ---------- Adventkalender und Tagestuerchen ---------- */
 var TMPADV={y:0,d:{}},advLast=null,advT=0;
 function advPreview(){return /[?&]advent=\d+/.test(location.search)}
@@ -978,7 +1153,7 @@ var gone=false;try{gone=localStorage.getItem("friends-hint-v1")==="1"}catch(e){}
 h.hidden=sa||gone}
 $("hintX").onclick=function(){try{localStorage.setItem("friends-hint-v1","1")}catch(e){}$("homeHint").hidden=true};
 function teamStart(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}homeHint();if(me&&me.team){$("tName").value=me.team.name;pull()}else if(me&&me.name)$("tName").value=me.name}
-function start(){$("join").hidden=true;$("game").hidden=false;render();checkWeek();teamStart();sleighFly(3700)}
+function start(){$("join").hidden=true;$("game").hidden=false;render();checkWeek();teamStart();tripStart();sleighFly(3700)}
 
 me=load();
 if(me&&Array.isArray(me.board)&&me.board.length===9){
