@@ -137,6 +137,9 @@ canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none
 #tripOpen{width:100%}
 #tripArch{margin-top:10px}
 #solo{margin-top:14px}
+#runList:empty{display:none}
+.runL .tArchItem b{font-size:1.3rem}
+#solo:empty+#trip{margin-top:6px}
 #solo:empty{display:none}
 .soloFlag{margin:12px 0 4px;font-size:1.05rem}
 #solo .board{margin-bottom:6px}
@@ -372,6 +375,7 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <div class="pg" id="pg-themen" hidden>
 <h2>Themen-Bingo</h2>
 <p class="sub" style="margin-top:0">Eigene Karten für Ausflüge, Partys und Dates.</p>
+<div id="runList"></div>
 <section id="solo"></section>
 <section id="trip"></section>
 <section id="tripArch"></section>
@@ -733,7 +737,7 @@ $("meInfo").textContent=me.board.filter(function(x){return x.s}).length+"/9 auf 
 var st=stats();$("sDay").textContent=st.day;$("sWeek").textContent=st.week;
 if(!$("hist").hidden)renderHist();
 $("txt").value="Friends Bingo\nHeute: "+st.day+" Punkte\nDiese Woche: "+st.week+" Punkte\nLetzte Woche: "+st.last+" Punkte";
-renderTeam();renderAdv();renderSolo();renderTrip();renderTArch();renderPass();renderNav();
+renderTeam();renderAdv();renderRuns();renderSolo();renderTrip();renderTArch();renderPass();renderNav();
 }
 
 function mark(i){
@@ -822,7 +826,7 @@ var o=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.
 var req=fetch(API+path,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error)||"Fehler");return j})});
 var to=new Promise(function(_,no){setTimeout(function(){no(new Error("Zeit"))},12000)});
 return Promise.race([req,to])}
-function snapshot(){var o={};for(var k in me)if(k!=="team"&&k!=="tm"&&k!=="custom"&&k!=="tat"&&k!=="catchUp"&&k!=="trip"&&k!=="solo"&&k!=="teams"&&k!=="ps")o[k]=me[k];var t=JSON.stringify(o);return t.length>90000?"":t}
+function snapshot(){var o={};for(var k in me)if(k!=="team"&&k!=="tm"&&k!=="custom"&&k!=="tat"&&k!=="catchUp"&&k!=="trip"&&k!=="solo"&&k!=="runs"&&k!=="solos"&&k!=="openRun"&&k!=="openSolo"&&k!=="teams"&&k!=="ps")o[k]=me[k];var t=JSON.stringify(o);return t.length>90000?"":t}
 function myPayload(join,replace){
 var st=stats(),B=wedB(Date.now()),pb=wedPrev(B);
 return{team:me.team.code,id:me.team.id,n:me.team.name,join:!!join,replace:!!replace,bk:snapshot(),d:dstr(new Date()),dp:st.day,w:dstr(B),wp:st.week,lk:dstr(pb),lp:st.last}}
@@ -967,7 +971,7 @@ $("tRestoreTxt").textContent="Ich habe deinen gespeicherten Stand gefunden (Rund
 box.hidden=false}
 $("tRestoreYes").onclick=function(){
 var sn=TM.pend;if(!sn)return;
-for(var k in sn){if(k==="team"||k==="tm"||k==="custom"||k==="teams"||k==="trip"||k==="ps")continue;me[k]=sn[k]}
+for(var k in sn){if(k==="team"||k==="tm"||k==="custom"||k==="teams"||k==="trip"||k==="solo"||k==="runs"||k==="solos"||k==="openRun"||k==="openSolo"||k==="ps")continue;me[k]=sn[k]}
 me.catchUp=false;TM.pend=null;save();render();renderRestore();checkWeek();push(true).catch(function(){});toast("Stand wiederhergestellt")};
 $("tRestoreNo").onclick=function(){TM.pend=null;renderRestore()};
 $("tAskYes").onclick=function(){var a=TM.ask;$("tAsk").hidden=true;TM.ask=null;if(a)doJoin(a.n,a.c,true,false).then(function(){$("tGo").disabled=false})};
@@ -1114,7 +1118,33 @@ var b=[];while(b.length<9&&pool.length)b.push({t:pool.splice(rnd(pool.length),1)
 function tLines(b){return LINES.filter(function(l){return l.every(function(i){return b[i].s})}).length}
 function tRing(b){return RING.every(function(i){return b[i].s})}
 function tPts(b){var x=b.filter(function(c){return c.s}).length+tLines(b)*2;if(tRing(b))x+=4;if(b.every(function(c){return c.s}))x+=5;return x}
-function tTotal(){return me.trip.banked+tPts(me.trip.board)+tChPts(me.trip)}
+function tTotal(t){var tr=t||me.trip;return tr.banked+tPts(tr.board)+tChPts(tr)}
+var MAXRUN=5;
+function runCount(){return(me.runs||[]).length+(me.solos||[]).length}
+function attachRuns(){if(!me||me.__runs)return;
+var runs=Array.isArray(me.runs)?me.runs:[],sol=Array.isArray(me.solos)?me.solos:[];
+var ot=me.trip,os=me.solo;delete me.trip;delete me.solo;
+if(ot&&ot.code&&!runs.some(function(r){return r.code===ot.code})){runs.unshift(ot);if(!me.openRun&&!me.openSolo)me.openRun=ot.code}
+if(os&&os.id&&!sol.some(function(r){return r.id===os.id})){sol.unshift(os);if(!me.openRun&&!me.openSolo)me.openSolo=os.id}
+me.runs=runs;me.solos=sol;me.openRun=me.openRun||"";me.openSolo=me.openSolo||"";
+Object.defineProperty(me,"__runs",{value:1,enumerable:false});
+Object.defineProperty(me,"trip",{enumerable:false,configurable:true,
+get:function(){var c=me.openRun;return c?me.runs.filter(function(r){return r.code===c})[0]||null:null},
+set:function(v){if(!v){var c=me.openRun;me.runs=me.runs.filter(function(r){return r.code!==c});me.openRun="";return}
+var i=-1;me.runs.forEach(function(r,k){if(r.code===v.code)i=k});if(i>=0)me.runs[i]=v;else me.runs.unshift(v);me.openRun=v.code;me.openSolo=""}});
+Object.defineProperty(me,"solo",{enumerable:false,configurable:true,
+get:function(){var c=me.openSolo;return c?me.solos.filter(function(r){return r.id===c})[0]||null:null},
+set:function(v){if(!v){var c=me.openSolo;me.solos=me.solos.filter(function(r){return r.id!==c});me.openSolo="";return}
+if(!me.solos.some(function(r){return r.id===v.id}))me.solos.unshift(v);me.openSolo=v.id;me.openRun=""}})}
+function openRun(code){me.openRun=me.openRun===code?"":code;if(me.openRun)me.openSolo="";tripSel=-1;tripOpen=false;tripJoin=null;save();render();var r=me.trip;if(r&&Date.now()-(r.last||0)>30000)tripPull(r)}
+function openSolo(id){me.openSolo=me.openSolo===id?"":id;if(me.openSolo)me.openRun="";soloSel=-1;tripOpen=false;save();render()}
+function renderRuns(){var box=$("runList");if(!box||!me)return;var L=[];
+(me.runs||[]).forEach(function(r){if(!ACTS[r.act])return;var ph=tPhase(r);L.push({k:"r",id:r.code,t:tLabel(r),st:ph==="vor"?"startet "+tDay(r.start)+" "+tHm(r.start):ph==="los"?"läuft bis "+(dstr(new Date(r.end-1))===dstr(new Date())?tHm(r.end):tDay(r.end-1)+" "+tHm(r.end)):"vorbei · Ergebnis ansehen",v:r.pts,op:me.openRun===r.code})});
+(me.solos||[]).forEach(function(o){if(!ACTS[o.act])return;var v=o.act==="red"?soloRes(o).r+" 🚩 · "+soloRes(o).g+" 💚":"";L.push({k:"s",id:o.id,t:tLabel(o),st:"läuft seit "+tDay(o.start)+" "+tHm(o.start)+(v?" · "+v:""),v:o.act==="red"?"":o.done+o.board.filter(function(c){return c.s}).length,op:me.openSolo===o.id})});
+if(!L.length){box.innerHTML="";return}
+var h='<h3 style="margin:4px 0 8px">Laufende Runden ('+L.length+')</h3><ul class="tArchList runL">'+L.map(function(x){return '<li><button class="tArchItem" data-run="'+x.k+'|'+esc(x.id)+'" aria-expanded="'+x.op+'"><span>'+esc(x.t)+'<small>'+esc(x.st)+'</small></span><b>'+(x.v===""?'':x.v)+'<small>'+(x.op?'▴ zu':'▾ auf')+'</small></b></button></li>'}).join("")+'</ul>';
+if(L.length<MAXRUN&&(me.trip||me.solo))h+='<button data-run="new" style="width:100%;margin-bottom:10px">➕ Neue Runde starten</button>';
+box.innerHTML=h}
 function tPhase(tr){var n=Date.now();return n<tr.start?"vor":n<tr.end?"los":"aus"}
 function tLabel(o){var a=ACTS[o.act];return a.e+" "+a.n+(a.v?(o.vr==="l"?" am Land":" in der Stadt"):"")+(a.ns?"":" im "+SEAS[o.sea])}
 function tDay(ts){var d=new Date(ts);return wdn(d)+" "+d.getDate()+"."+(d.getMonth()+1)+"."}
@@ -1135,12 +1165,12 @@ function renderTrip(){
 var box=$("trip");if(!box||!me)return;
 tFix();
 var tr=me.trip,h="";
-if(tripJoin&&!(tr&&tr.code===tripJoin.code)){
+if(tripJoin&&me.runs.some(function(r){return r.code===tripJoin.code})){me.openRun=tripJoin.code;me.openSolo="";tripJoin=null;tr=me.trip}
+if(tripJoin){
 var j=tripJoin,over=Date.now()>=j.end;
 h='<div class="tripBox"><h2>Themen-Bingo</h2><p class="tripSub">'+esc(tLabel(j))+'<br>'+esc(tSpan(j))+'</p>';
 if(over)h+='<p>Diese Runde ist schon vorbei.</p><div class="btns" style="grid-template-columns:1fr"><button data-t="nojoin">Schließen</button></div>';
 else{h+='<p style="margin:0">Du bist eingeladen! Du bekommst eine eigene Themen-Karte. Deine normale Karte bleibt, wie sie ist.</p>';
-if(tr&&tPhase(tr)!=="aus")h+='<p class="note">Du spielst gerade bei einer anderen Runde mit. Wenn du hier mitspielst, endet der andere für dich.</p>';
 h+='<label for="tripName">Dein Name in der Runde</label><input id="tripName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname" value="'+esc(tripForm.name)+'">';
 h+='<div class="btns"><button class="primary" data-t="join"'+(tripBusy?' disabled':'')+'>Mitspielen</button><button data-t="nojoin">Nein danke</button></div>'}
 box.innerHTML=h+'</div>';return}
@@ -1151,7 +1181,6 @@ h='<div class="tripBox"><h2>🎯 Themen-Bingo</h2><p class="tripSub">Für einen 
 h+='<label>Was macht ihr?</label>';
 ACTG.forEach(function(g){h+='<p class="tGrp">'+g[0]+'</p><div class="tActs">'+g[1].map(function(a){return '<button data-act="'+a+'" aria-pressed="'+(tripForm.act===a?"true":"false")+'">'+ACTS[a].e+' '+esc(ACTS[a].n)+'</button>'}).join("")+'</div>'});
 if(A.solo){h+='<p class="note" style="margin-top:10px">'+(tripForm.act==="red"?'🤫 Nur für dich und geheim: Hake unauffällig ab, was dir beim Date auffällt, rote Flaggen und grüne Flaggen. Am Ende gibt es ein Fazit.':'💞 Ihr spielt zu zweit auf diesem Handy und füllt gemeinsam eine Karte. Kein Code, kein Gegeneinander.')+'</p>';
-if(me.solo)h+='<p class="note">Es läuft schon ein '+esc(ACTS[me.solo.act].n)+'. Wenn du neu startest, endet das alte.</p>';
 h+='<div class="btns"><button class="primary" data-t="solo">Los geht’s</button><button data-t="close">Abbrechen</button></div>';box.innerHTML=h+'</div>';return}
 if(A.v)h+='<label>Wo seid ihr unterwegs?</label><div class="tVar"><button data-vr="s" aria-pressed="'+(tripForm.vr==="s"?"true":"false")+'">🏙️ In der Stadt</button><button data-vr="l" aria-pressed="'+(tripForm.vr==="l"?"true":"false")+'">🌾 Am Land</button></div>';
 h+='<label for="tripSD">Beginn</label><div class="tWhen"><input type="date" id="tripSD" value="'+esc(tripForm.sd)+'" aria-label="Beginn Datum"><input type="time" id="tripST" value="'+esc(tripForm.st)+'" aria-label="Beginn Uhrzeit"></div>';
@@ -1182,6 +1211,7 @@ var t=tr.last?new Date(tr.last):null;
 h+='<p class="note" style="margin-top:4px">'+(tr.err?esc(tr.err)+' ':t?'Aktualisiert um '+hm(t)+' Uhr. ':'')+(rows.length<2&&ph!=="aus"?'Noch niemand dabei? Lade deine Freunde ein! ':'')+'Code: <span class="tripCode">'+esc(tr.code)+'</span></p>';
 if(ph!=="aus")h+='<div class="btns"><button class="primary" data-t="share">Freunde einladen</button><button data-t="ref">Aktualisieren</button></div><button data-t="leave" style="width:100%;margin-top:8px">'+(tripLeaveT?'Wirklich verlassen? Nochmal tippen':'Runde verlassen')+'</button>';
 else h+='<div class="btns"><button data-t="ref">Aktualisieren</button><button class="primary" data-t="end">Runde schließen</button></div>';
+h+='<button data-t="fold" style="width:100%;margin-top:8px">▴ Zuklappen</button>';
 var fo=document.activeElement&&document.activeElement.id==="tripChIn";box.innerHTML=h+'</div>';if(fo){var ci=$("tripChIn");if(ci){ci.focus();try{ci.setSelectionRange(ci.value.length,ci.value.length)}catch(x){}}}}
 var tArchOpen=false,tArchF="all",tArchSel="",tArchDelT=0;
 function tArch(tr){if(!tr||!Array.isArray(tr.board)||tPhase(tr)!=="aus")return;if(!Array.isArray(me.trips))me.trips=[];
@@ -1235,7 +1265,7 @@ if(tPhase(tr)==="los")ch.forEach(function(c,i){if(c.src==="a"&&!c.s&&fr.length){
 while(ch.length<2){if(fr.length){var w=fr.shift();ch.push({t:w.t,src:"k"+w.k,bn:w.bn,s:0});continue}
 var pool=(CHAL[tKey(tr)]||[]).filter(function(t){return!ch.some(function(c){return c.t===t})});if(!pool.length)break;
 ch.push({t:pool[rnd(pool.length)],src:"a",bn:"",s:0})}
-tr.ch=ch;if(JSON.stringify(ch)===old)return false;tr.pts=tTotal();return true}
+tr.ch=ch;if(JSON.stringify(ch)===old)return false;tr.pts=tTotal(tr);return true}
 function tChHtml(tr,ph){var h='<h3>✍️ Aufgaben</h3>';
 if(ph==="vor")h+='<p class="note" style="margin-top:0">Zum Beginn bekommt jede Person 2 Aufgaben, die sie erfüllen muss: zuerst die, die ihr füreinander schreibt. Wenn zu wenige da sind, ergänzt die App passende Aufgaben. Jede erfüllte Aufgabe gibt '+CHP+' Punkte.</p>';
 else{h+='<ul class="tChList">'+(tr.ch||[]).map(function(c,i){
@@ -1257,23 +1287,22 @@ api("/task",{team:tr.code,id:tr.id,n:tr.name,text:t}).then(function(){tripForm.c
 }).then(function(){tChBusy=false;render()})}
 function tChDel(k){var tr=me.trip;api("/deltask",{team:tr.code,id:tr.id,k:k}).then(function(){toast("Aufgabe gelöscht");return tripPull()}).catch(function(){toast("Hat nicht geklappt, bitte nochmal")})}
 function tripPayload(tr,join){return{team:tr.code,id:tr.id,n:tr.name,join:!!join,replace:false,bk:"1",d:tr.sk,dp:tr.pts,w:tr.sk,wp:tr.pts,lk:"",lp:0}}
-function tripPush(){var tr=me&&me.trip;if(!tr||!API)return Promise.resolve();if(tr.sent===tr.pts)return Promise.resolve();
+function tripPush(t0){var tr=t0&&t0.code?t0:me&&me.trip;if(!tr||!API)return Promise.resolve();if(tr.sent===tr.pts)return Promise.resolve();
 var v=tr.pts;return api("/sync",tripPayload(tr,false)).then(function(){tr.sent=v;save()})}
 function tripSched(){clearTimeout(tripPushT);tripPushT=setTimeout(function(){tripPush().then(tripPull).catch(function(){})},4000)}
-function tripPull(){var tr=me&&me.trip;if(!tr||!API)return Promise.resolve();
-return api("/state?team="+encodeURIComponent(tr.code)).then(function(j){if(me.trip!==tr)return;
-tr.tm=(j.members||[]).map(function(m){return{id:m.id,n:m.n,p:m.w===tr.sk?m.wp:0}});tr.wt=(j.tasks||[]).map(function(t){return{k:t.k,t:t.t,by:t.by,bn:t.bn}});tr.last=Date.now();tr.err="";if(tChFill(tr)&&tPhase(tr)==="los")tripSched();save()
+function tripPull(t0){var tr=t0&&t0.code?t0:me&&me.trip;if(!tr||!API)return Promise.resolve();
+return api("/state?team="+encodeURIComponent(tr.code)).then(function(j){if(me.runs.indexOf(tr)<0)return;
+tr.tm=(j.members||[]).map(function(m){return{id:m.id,n:m.n,p:m.w===tr.sk?m.wp:0}});tr.wt=(j.tasks||[]).map(function(t){return{k:t.k,t:t.t,by:t.by,bn:t.bn}});tr.last=Date.now();tr.err="";if(tChFill(tr)&&tPhase(tr)==="los")tripPush(tr).catch(function(){});if(tPhase(tr)==="aus")tArch(tr);save()
 }).catch(function(){tr.err="Keine Verbindung. Es gilt der zuletzt geladene Stand."}).then(function(){render()})}
 function tripEnter(code,name){
 var info=tripParse(code);if(!info){toast("Dieser Code passt nicht");return}
 if(Date.now()>=info.end){toast("Diese Runde ist schon vorbei");return}
 name=tName(name);if(!name){toast("Bitte einen Namen eingeben");return}
+if(runCount()>=MAXRUN){toast("Höchstens "+MAXRUN+" Runden gleichzeitig. Schließ zuerst eine.");return}
 var tr={code:info.code,act:info.act,vr:info.vr,start:info.start,end:info.end,sea:info.sea,sk:info.sk,id:rid(),name:name,found:[],banked:0,pts:0,sent:-1,skips:3,tm:[],last:0,err:""};
 tr.board=tripBoard(tr);tripBusy=true;render();
-var old=me.trip;
 api("/sync",tripPayload(tr,true)).then(function(){
-tr.sent=0;if(old&&old.code!==tr.code)tArch(old);if(old&&old.code!==tr.code)api("/leave",{team:old.code,id:old.id,n:old.name}).catch(function(){});
-me.trip=tr;me.tripName=name;tripJoin=null;tripOpen=false;tripSel=-1;save();
+tr.sent=0;me.trip=tr;me.tripName=name;tripJoin=null;tripOpen=false;tripSel=-1;save();
 try{if(/[?&]ausflug=/.test(location.search))history.replaceState(null,"",location.pathname)}catch(e){}
 toast("Du bist in der Runde dabei!");tripPull()
 }).catch(function(e){toast(e.message==="vergeben"?"Diesen Namen gibt es in der Runde schon. Nimm bitte einen anderen.":e.message==="voll"?"Die Runde ist voll":"Hat nicht geklappt. Bitte nochmal versuchen.")
@@ -1332,7 +1361,7 @@ if(a==="open"){tripOpen=true;tFormDefaults();if(!tripForm.name)tripForm.name=me.
 else if(a==="close"){tripOpen=false;render()}
 else if(a==="create")tripCreate();
 else if(a==="solo")soloStart(tripForm.act);
-else if(a==="code"){var info=tripParse(tripForm.code);if(!info){toast("Dieser Code passt nicht");return}tripJoin=info;render()}
+else if(a==="code"){var info=tripParse(tripForm.code);if(!info){toast("Dieser Code passt nicht");return}if(me.runs.some(function(r){return r.code===info.code})){tripOpen=false;openRun(info.code);return}tripJoin=info;render()}
 else if(a==="join")tripEnter(tripJoin.code,tripForm.name);
 else if(a==="nojoin"){tripJoin=null;try{history.replaceState(null,"",location.pathname)}catch(x){}render()}
 else if(!tr)return;
@@ -1340,6 +1369,7 @@ else if(a==="seen")tripMark(tripSel);
 else if(a==="undo")tripUnmark(tripSel);
 else if(a==="swap")tripSwap(tripSel);
 else if(a==="sclose"){tripSel=-1;render()}
+else if(a==="fold"){openRun(tr.code)}
 else if(a==="share")tripShare();
 else if(a==="chadd")tChAdd();
 else if(a==="arch"){tArchOpen=true;tArchSel="";render();try{$("tripArch").scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}}
@@ -1347,19 +1377,21 @@ else if(a==="ref")tripPush().then(tripPull).catch(function(){tripPull()});
 else if(a==="leave"){if(!tripLeaveT){tripLeaveT=setTimeout(function(){tripLeaveT=0;render()},4000);render();return}
 clearTimeout(tripLeaveT);tripLeaveT=0;api("/leave",{team:tr.code,id:tr.id,n:tr.name}).catch(function(){});me.trip=null;tripSel=-1;save();render();toast("Runde verlassen")}
 else if(a==="end"){tArch(tr);me.trip=null;tripSel=-1;save();render()}});
-function tFix(){var tr=me&&me.trip;if(!tr)return;if(!ACTS[tr.act]){var na=OLDACT[tr.act];if(na){tr.act=na;tr.vr=""}else{me.trip=null;return}}
-if(ACTS[tr.act].v&&!tr.vr)tr.vr="s";if(!Array.isArray(tr.board)||tr.board.length!==9)me.trip=null}
+function tFix(){if(!me||!me.runs)return;me.runs=me.runs.filter(function(tr){if(!tr||!tr.code)return false;if(!ACTS[tr.act]){var na=OLDACT[tr.act];if(na){tr.act=na;tr.vr=""}else return false}
+if(ACTS[tr.act].v&&!tr.vr)tr.vr="s";return Array.isArray(tr.board)&&tr.board.length===9});
+me.solos=me.solos.filter(function(o){return o&&ACTS[o.act]&&(o.act==="red"?Array.isArray(o.red):Array.isArray(o.board))})}
 function tripStart(){
 tFix();
 var q=location.search.match(/[?&]ausflug=([a-z0-9-]+)/i),info=q?tripParse(q[1]):null;
-if(info&&!(me.trip&&me.trip.code===info.code)){tripJoin=info;if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||(me.trip&&me.trip.name)||""}
+if(info&&me.runs.some(function(r){return r.code===info.code})){me.openRun=info.code;me.openSolo="";try{history.replaceState(null,"",location.pathname)}catch(e){}q=null;info=null;tripJoin={}}
+if(info){tripJoin=info;me.openRun="";me.openSolo="";if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||(me.trip&&me.trip.name)||""}
 else if(q){try{history.replaceState(null,"",location.pathname)}catch(e){}}
-if(me.trip){if(me.trip.sent!==me.trip.pts)tripPush().catch(function(){});tripPull()}
-render();if(tripJoin)goPg("themen");}
+me.runs.forEach(function(r){if(r.sent!==r.pts)tripPush(r).catch(function(){});tripPull(r)});
+var gp=!!tripJoin;if(tripJoin&&!tripJoin.code)tripJoin=null;render();if(gp)goPg("themen");}
 var tPhaseLast="";
-setInterval(function(){var tr=me&&me.trip;if(!tr||document.hidden)return;var ph=tPhase(tr);
-if(ph!==tPhaseLast){tPhaseLast=ph;if(ph!=="los")tripSel=-1;render()}
-if((ph!=="aus"&&Date.now()-(tr.last||0)>120000)||(ph==="aus"&&(tr.last||0)<tr.end)){tr.last=Date.now();tripPull()}},30000);
+setInterval(function(){if(!me||!me.runs||document.hidden)return;var tr=me.trip,sig=me.runs.map(function(r){return tPhase(r)}).join(",")+"|"+(tr?tPhase(tr):"");
+if(sig!==tPhaseLast){tPhaseLast=sig;if(tr&&tPhase(tr)!=="los")tripSel=-1;render()}
+me.runs.forEach(function(r){var ph=tPhase(r);if((r===tr&&ph!=="aus"&&Date.now()-(r.last||0)>120000)||(ph==="aus"&&(r.last||0)<r.end)){r.last=Date.now();tripPull(r)}})},30000);
 document.addEventListener("visibilitychange",function(){var tr=me&&me.trip;if(!document.hidden&&tr&&Date.now()-(tr.last||0)>60000)tripPull()});
 
 /* ---------- Menüleiste unten ---------- */
@@ -1368,21 +1400,21 @@ function goPg(n,keep){if(!$("pg-"+n))return;PG=n;["bingo","themen","team","ich"]
 Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){if(b.getAttribute("data-pg")===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 try{sessionStorage.setItem("friends-pg",n)}catch(e){}if(!keep)window.scrollTo(0,0)}
 $("nav").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-pg]"):null;if(b)goPg(b.getAttribute("data-pg"))});
-function renderNav(){if(!me)return;var tr=me.trip,live=!!me.solo||!!(tr&&tPhase(tr)!=="aus"),done=!!(tr&&tPhase(tr)==="aus");
-$("dotThemen").hidden=!(live||done);
+function renderNav(){if(!me||!me.runs)return;
+$("dotThemen").hidden=!runCount();
 var pi=PS.code?psParse(PS.code):null,pl=!!(pi&&psPhase(pi)==="los"&&me.team);$("dotTeam").hidden=!pl;
 var h="";
-if(me.solo)h+='<button data-go="themen">'+esc(ACTS[me.solo.act].e+" "+ACTS[me.solo.act].n)+' läuft · zur Karte ›</button>';
-if(tr&&ACTS[tr.act]){var ph=tPhase(tr);h+='<button data-go="themen">'+esc(tLabel(tr))+(ph==="vor"?' · startet '+tDay(tr.start)+' '+tHm(tr.start):ph==="los"?' läuft':' ist vorbei · Ergebnis')+' ›</button>'}
+me.solos.forEach(function(o){if(ACTS[o.act])h+='<button data-go="themen" data-gs="'+esc(o.id)+'">'+esc(ACTS[o.act].e+" "+ACTS[o.act].n)+' läuft · zur Karte ›</button>'});
+me.runs.forEach(function(tr){if(!ACTS[tr.act])return;var ph=tPhase(tr);h+='<button data-go="themen" data-gr="'+esc(tr.code)+'">'+esc(tLabel(tr))+(ph==="vor"?' · startet '+tDay(tr.start)+' '+tHm(tr.start):ph==="los"?' läuft':' ist vorbei · Ergebnis')+' ›</button>'});
 if(pl){var st=psState(pi);h+='<button data-go="team">🌸 Frühlings-Pass: '+st.done+' von '+pi.goal+' Feldern ›</button>'}
 $("nowBar").innerHTML=h}
-$("nowBar").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-go]"):null;if(b)goPg(b.getAttribute("data-go"))});
+$("nowBar").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-go]"):null;if(!b)return;var r=b.getAttribute("data-gr"),so=b.getAttribute("data-gs");if(r&&me.openRun!==r)openRun(r);if(so&&me.openSolo!==so)openSolo(so);goPg(b.getAttribute("data-go"))});
 
 /* ---------- Date-Bingo und Red-Flag-Bingo (allein / zu zweit auf einem Handy) ---------- */
 var REDF=["Kommt über 15 Minuten zu spät und sagt nicht Bescheid", "Redet nur über sich und fragt nichts zurück", "Ist unhöflich zum Personal", "Schaut ständig aufs Handy", "Sieht ganz anders aus als auf den Fotos", "Sagt „Ich bin nicht wie die anderen“", "Kommentiert, was du isst oder trinkst", "Akzeptiert ein Nein nicht gleich", "Fängt nach 10 Minuten mit Krypto oder Aktien an", "Weiß alles besser", "Macht sich über deinen Job oder dein Hobby lustig", "Redet schlecht über Freunde oder Familie", "Unterbricht dich ständig", "Bestellt für dich, ohne zu fragen"],GRNF=["Ist pünktlich oder sagt Bescheid", "Stellt Fragen und hört wirklich zu", "Merkt sich etwas, das du am Anfang erzählt hast", "Ist freundlich zum Personal", "Das Handy bleibt weg", "Bringt dich zum Lachen", "Lacht auch über sich selbst", "Erzählt begeistert von einem Hobby", "Respektiert sofort, wenn du etwas nicht willst", "Redet nett über Freunde und Familie", "Sieht aus wie auf den Fotos", "Schlägt ein nächstes Treffen vor", "Fragt, ob du gut nach Hause kommst", "Ist neugierig auf deine Meinung"],soloSel=-1,soloEndT=0;
 function pick(list,n){var a=list.slice(),r=[];while(r.length<n&&a.length)r.push(a.splice(rnd(a.length),1)[0]);return r}
 function soloStart(act){var now=Date.now(),o={act:act,vr:"",sea:seasonOf(new Date()),start:now,id:"solo-"+now.toString(36)};
-if(me.solo)soloArch(me.solo);
+if(runCount()>=MAXRUN){toast("Höchstens "+MAXRUN+" Runden gleichzeitig. Schließ zuerst eine.");return}
 if(act==="red"){o.red=pick(REDF,9).map(function(t){return{t:t,s:0}});o.grn=pick(GRNF,9).map(function(t){return{t:t,s:0}})}
 else{o.board=tripBoard(o);o.found=[];o.done=0;o.skips=3}
 me.solo=o;tripOpen=false;soloSel=-1;save();render();try{$("solo").scrollIntoView({block:"start"})}catch(e){}}
@@ -1414,13 +1446,17 @@ var c=o.board[soloSel];
 if(c){if(c.s)h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button data-so="undo">Zurücknehmen</button><button data-so="sclose">Schließen</button></div></div>';
 else h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button class="primary" data-so="seen">Geschafft 💕</button><button data-so="swap"'+(o.skips<1?' disabled':'')+'>Tauschen ('+o.skips+')</button></div><button data-so="sclose">Schließen</button></div>'}
 h+='<div class="btns"><button data-so="end" style="grid-column:1/-1">'+(soloEndT?'Wirklich beenden? Nochmal tippen':'Date beenden')+'</button></div>'}
-box.innerHTML=h+'</div>'}
+box.innerHTML=h+'<button data-so="fold" style="width:100%;margin-top:8px">▴ Zuklappen</button></div>'}
+$("runList").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-run]"):null;if(!b)return;var v=b.getAttribute("data-run");
+if(v==="new"){me.openRun="";me.openSolo="";tripOpen=true;tFormDefaults();if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||"";save();render();try{$("trip").scrollIntoView({block:"start"})}catch(x){}return}
+var k=v.slice(0,1),id=v.slice(2);if(k==="r")openRun(id);else openSolo(id)});
 $("solo").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-sr],[data-sg],[data-sd],[data-so]"):null;if(!b||b.disabled)return;var o=me.solo;if(!o)return;
 if(b.hasAttribute("data-sr")||b.hasAttribute("data-sg")){var L=b.hasAttribute("data-sr")?o.red:o.grn,i=+b.getAttribute(b.hasAttribute("data-sr")?"data-sr":"data-sg"),before=tLines(o.red);L[i].s=L[i].s?0:1;
 if(L===o.red&&tLines(o.red)>before)bingo("Red-Flag-Bingo!","Drei rote Flaggen in einer Reihe 🚩",1);save();render();return}
 if(b.hasAttribute("data-sd")){var k=+b.getAttribute("data-sd");soloSel=soloSel===k?-1:k;render();return}
 var a=b.getAttribute("data-so"),c=o.board&&o.board[soloSel];
 if(a==="sclose"){soloSel=-1;render()}
+else if(a==="fold"){openSolo(o.id)}
 else if(a==="seen"&&c&&!c.s){var lb=tLines(o.board);c.s=1;o.found.push(c.t);soloSel=-1;
 if(o.board.every(function(x){return x.s})){o.done+=9;o.board=tripBoard(o,o.found);bingo("Karte voll!","Ihr seid ein tolles Team 💕 Neue Karte",2)}
 else if(tLines(o.board)>lb)bingo("Bingo!","Eine Reihe gemeinsam geschafft 💕",1);else toast("💕");save();render()}
@@ -1530,7 +1566,7 @@ var gone=false;try{gone=localStorage.getItem("friends-hint-v1")==="1"}catch(e){}
 h.hidden=sa||gone}
 $("hintX").onclick=function(){try{localStorage.setItem("friends-hint-v1","1")}catch(e){}$("homeHint").hidden=true};
 function teamStart(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}homeHint();if(me&&me.team){$("tName").value=me.team.name;pull()}else if(me&&me.name)$("tName").value=me.name}
-function start(){$("join").hidden=true;$("game").hidden=false;try{var sp=sessionStorage.getItem("friends-pg");if(sp)goPg(sp,true)}catch(e){}render();checkWeek();teamStart();tripStart();sleighFly(3700)}
+function start(){attachRuns();$("join").hidden=true;$("game").hidden=false;try{var sp=sessionStorage.getItem("friends-pg");if(sp)goPg(sp,true)}catch(e){}render();checkWeek();teamStart();tripStart();sleighFly(3700)}
 
 me=load();
 if(me&&Array.isArray(me.board)&&me.board.length===9){
