@@ -133,6 +133,12 @@ canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none
 #trip .cell.lock{opacity:.6}
 .tWhen{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
 #trip input[type="date"],#trip input[type="time"]{color:var(--ink);font:inherit}
+.tChList{list-style:none;margin:4px 0 6px;padding:0}
+.tChList li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-weight:700}
+.tChList li.done{border:2px solid var(--pri)}
+.tChList li small{display:block;color:var(--muted);font-weight:400;font-size:.82rem;margin-top:2px}
+.tChList li button{min-height:44px;padding:6px 12px;white-space:nowrap}
+.tChList.mine li{font-weight:400;padding:6px 10px}
 .tVar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
 .tVar button[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 button.gold{width:100%;background:#f5c542;color:#3b0f12;border:2px solid #fff3c4;box-shadow:0 2px 0 #b8860b}
@@ -939,7 +945,7 @@ var b=[];while(b.length<9&&pool.length)b.push({t:pool.splice(rnd(pool.length),1)
 function tLines(b){return LINES.filter(function(l){return l.every(function(i){return b[i].s})}).length}
 function tRing(b){return RING.every(function(i){return b[i].s})}
 function tPts(b){var x=b.filter(function(c){return c.s}).length+tLines(b)*2;if(tRing(b))x+=4;if(b.every(function(c){return c.s}))x+=5;return x}
-function tTotal(){return me.trip.banked+tPts(me.trip.board)}
+function tTotal(){return me.trip.banked+tPts(me.trip.board)+tChPts(me.trip)}
 function tPhase(tr){var n=Date.now();return n<tr.start?"vor":n<tr.end?"los":"aus"}
 function tLabel(o){var a=ACTS[o.act];return a.e+" "+a.n+(a.v?(o.vr==="l"?" am Land":" in der Stadt"):"")+(a.ns?"":" im "+SEAS[o.sea])}
 function tDay(ts){var d=new Date(ts);return wdn(d)+" "+d.getDate()+"."+(d.getMonth()+1)+"."}
@@ -985,6 +991,7 @@ h+='<p class="note" id="tripPrev">Aufgaben passend zu: '+esc(tLabel(fi))+'</p>';
 h+='<div class="btns"><button class="primary" data-t="create"'+(tripBusy?' disabled':'')+'>Ausflug erstellen</button><button data-t="close">Abbrechen</button></div>';
 h+='<label for="tripCode">Oder: Ausflug-Code von Freunden</label><div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="tripCode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="x-…" value="'+esc(tripForm.code)+'"><button data-t="code">Weiter</button></div>';
 box.innerHTML=h+'</div>';return}
+if(tChFill(tr)){save();if(tPhase(tr)==="los")tripSched()}
 var ph=tPhase(tr),rows=tRows(tr);if(ph==="aus")tArch(tr);
 h='<div class="tripBox"><h2>'+esc(tLabel(tr))+'</h2><p class="tripSub">'+esc(tSpan(tr))+' · '+(ph==="vor"?"noch nicht gestartet":ph==="los"?"läuft":"vorbei")+'</p>';
 if(ph==="aus"){var w=rows.filter(function(x){return x.r===1&&x.v>0});
@@ -996,16 +1003,17 @@ var c=tr.board[tripSel];
 if(c){if(c.s)h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button data-t="undo">Zurücknehmen</button><button data-t="sclose">Schließen</button></div></div>';
 else if(ph==="vor")h+='<div class="card"><p class="task">'+esc(c.t)+'</p><p class="note" style="margin:0">Abhaken geht ab '+esc(tDay(tr.start))+' um '+esc(tHm(tr.start))+' Uhr</p><button data-t="sclose">Schließen</button></div>';
 else h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button class="primary" data-t="seen">Gesehen</button><button data-t="swap"'+(tr.skips<1?' disabled':'')+'>Tauschen ('+tr.skips+')</button></div><button data-t="sclose">Schließen</button></div>'}}
+h+=tChHtml(tr,ph);
 h+='<h3>Ranking</h3><ol class="rank" style="list-style:none;margin:0;padding:0">'+rankHtml(rows)+'</ol>';
 var t=tr.last?new Date(tr.last):null;
 h+='<p class="note" style="margin-top:4px">'+(tr.err?esc(tr.err)+' ':t?'Aktualisiert um '+hm(t)+' Uhr. ':'')+(rows.length<2&&ph!=="aus"?'Noch niemand dabei? Lade deine Freunde ein! ':'')+'Code: <span class="tripCode">'+esc(tr.code)+'</span></p>';
 if(ph!=="aus")h+='<div class="btns"><button class="primary" data-t="share">Freunde einladen</button><button data-t="ref">Aktualisieren</button></div><button data-t="leave" style="width:100%;margin-top:8px">'+(tripLeaveT?'Wirklich verlassen? Nochmal tippen':'Ausflug verlassen')+'</button>';
 else h+='<div class="btns"><button data-t="ref">Aktualisieren</button><button class="primary" data-t="end">Ausflug schließen</button></div>';
-box.innerHTML=h+'</div>'}
+var fo=document.activeElement&&document.activeElement.id==="tripChIn";box.innerHTML=h+'</div>';if(fo){var ci=$("tripChIn");if(ci){ci.focus();try{ci.setSelectionRange(ci.value.length,ci.value.length)}catch(x){}}}}
 var tArchOpen=false,tArchF="all",tArchSel="",tArchDelT=0;
 function tArch(tr){if(!tr||!Array.isArray(tr.board)||tPhase(tr)!=="aus")return;if(!Array.isArray(me.trips))me.trips=[];
 var all=tRows(tr),you=all.filter(function(x){return x.you})[0]||{r:1};
-var e={code:tr.code,act:tr.act,vr:tr.vr||"",sea:tr.sea,start:tr.start,end:tr.end,name:tr.name,pts:tr.pts,seen:(tr.found||[]).length,place:you.r,of:all.length,
+var e={code:tr.code,act:tr.act,vr:tr.vr||"",sea:tr.sea,start:tr.start,end:tr.end,name:tr.name,pts:tr.pts,seen:(tr.found||[]).length,chd:(tr.ch||[]).filter(function(c){return c.s}).length,chn:(tr.ch||[]).length,place:you.r,of:all.length,
 rows:all.slice(0,12).map(function(x){return{n:x.n,v:x.v,y:x.you?1:0}})};
 var i=-1;me.trips.forEach(function(x,k){if(x.code===e.code)i=k});
 if(i>=0&&JSON.stringify(me.trips[i])===JSON.stringify(e))return;
@@ -1026,7 +1034,7 @@ L.filter(function(x){return tArchF==="all"||x.act===tArchF}).forEach(function(x)
 var op=tArchSel===x.code,win=x.place===1&&x.pts>0;
 h+='<li><button class="tArchItem" data-zi="'+esc(x.code)+'" aria-expanded="'+op+'"><span>'+esc(tLabel(x))+'<small>'+esc(tSpan(x))+'</small><small>'+(win?'🏆 ':'')+'Platz '+x.place+' von '+x.of+'</small></span><b>'+x.pts+'<small>Punkte</small></b></button>';
 if(op){var rows=sortRows(x.rows.map(function(r){return{n:r.n,v:r.v,you:!!r.y}}));
-h+='<div class="tArchMore"><ol class="rank">'+rankHtml(rows)+'</ol><p class="note" style="margin:4px 0 8px">Du hast als „'+esc(x.name)+'“ mitgespielt und '+x.seen+' '+(x.seen===1?'Ding':'Dinge')+' gesehen.</p>';
+h+='<div class="tArchMore"><ol class="rank">'+rankHtml(rows)+'</ol><p class="note" style="margin:4px 0 8px">Du hast als „'+esc(x.name)+'“ mitgespielt und '+x.seen+' '+(x.seen===1?'Ding':'Dinge')+' gesehen'+(x.chn?' und '+x.chd+' von '+x.chn+' Aufgaben erfüllt':'')+'.</p>';
 h+='<button data-z="del" style="width:100%">'+(tArchDelT?'Wirklich löschen? Nochmal tippen':'Aus der Liste löschen')+'</button></div>'}
 h+='</li>'});
 h+='</ul><button data-z="close" style="width:100%;margin-top:4px">Schließen</button>';
@@ -1040,13 +1048,47 @@ if(a==="open"){tArchOpen=true;render()}
 else if(a==="close"){tArchOpen=false;tArchSel="";render()}
 else if(a==="del"){if(!tArchDelT){tArchDelT=setTimeout(function(){tArchDelT=0;render()},4000);render();return}
 clearTimeout(tArchDelT);tArchDelT=0;me.trips=me.trips.filter(function(x){return x.code!==tArchSel});tArchSel="";save();render();toast("Ausflug gelöscht")}});
+var CHAL={"wan": ["Mach ein Gipfelfoto in einer lustigen Pose", "Grüß 5 Leute mit „Servus“ oder „Griaß di“", "Find einen schönen Stein und trag ihn bis zur nächsten Pause", "Erzähl beim Gehen einen Witz", "Mach ein Foto vom schönsten Ausblick", "Geh 10 Minuten lang voraus und führ die Gruppe", "Teil deine Jause mit jemandem", "Frag jemanden am Weg nach einem Tipp für die Strecke", "Mach ein Gruppenfoto mit Selbstauslöser", "Schätz die Höhe vom Gipfel, dann schau nach", "Sing ein Lied, bis jemand mitsingt", "Find einen Wanderstock aus Holz und benutz ihn"], "sta": ["Mach ein Foto mit einer Sehenswürdigkeit im Hintergrund", "Frag eine fremde Person nach dem Weg", "Probier etwas, das du noch nie gegessen hast", "Kauf eine kleine Erinnerung unter 5 Euro", "Fotografier den schönsten Hauseingang", "Mach ein Foto, auf dem alle springen", "Lass dir von jemandem ein Lokal empfehlen", "Find ein Graffiti und mach ein Foto davon", "Schreib eine Postkarte", "Mach ein Selfie im Spiegel eines Schaufensters", "Gib Straßenmusik etwas Kleingeld", "Find den ältesten Baum oder das älteste Haus in der Nähe"], "see": ["Lass einen Stein mindestens 3-mal springen", "Bau eine Sandburg oder einen Steinturm", "Mach ein Foto von euren Füßen im Wasser", "Geh mindestens bis zu den Knien ins Wasser", "Hol für alle ein Eis oder etwas zu trinken", "Mach ein Foto vom Himmel über dem Wasser", "Find die schönste Muschel oder den schönsten Stein", "Schreib eure Namen in den Sand oder auf einen Stein", "Spiel 5 Minuten Ball oder Frisbee", "Lieg 5 Minuten einfach nur da und mach nichts", "Mach ein Foto in einer Badepose", "Erfinde einen Namen für eine Ente oder einen Fisch"], "ski": ["Fahr eine ganze Abfahrt ohne Stopp", "Mach ein Foto im Lift oder in der Gondel", "Bestell einen Germknödel oder Kaiserschmarrn", "Mach einen Schnee-Engel", "Fahr genau in der Spur von jemandem", "Zieh jemanden auf der Rodel oder lass dich ziehen", "Mach ein Gruppenfoto ganz oben", "Triff ein Schild mit einem Schneeball", "Frag jemanden im Lift, woher die Person kommt", "Fahr die letzte Abfahrt mit allen gemeinsam", "Bau einen kleinen Schneemann", "Trink einen Tee oder Jagertee auf der Hütte"], "fes": ["Tanz bei einem Lied ganz vorne", "Lern jemanden kennen und mach ein Foto zusammen", "Sing ein ganzes Lied lauthals mit", "Probier Essen von einem Stand, den du nicht kennst", "Tausch etwas mit einer fremden Person", "Lass dir Glitzer ins Gesicht machen", "Mach ein Foto mit der Bühne im Hintergrund", "Frag jemanden nach der besten Band des Tages", "Tanz bei einer Band, die du nicht kennst", "Bring der Gruppe Wasser für alle", "Mach ein Foto von dem verrücktesten Outfit", "Schaff es, dass die Leute neben dir mitklatschen"], "wal": ["Find ein Blatt, das größer ist als deine Hand", "Bau ein kleines Haus aus Stöcken", "Umarm einen Baum 10 Sekunden lang", "Sei 1 Minute ganz still und zähl die Vogelstimmen", "Find 3 verschiedene Blätter", "Schätz, wie alt ein großer Baum ist", "Find einen Zapfen und nimm ihn mit", "Mach ein Foto von einem Pilz (nicht angreifen)", "Geh 20 Schritte mit geschlossenen Augen, jemand führt dich", "Find einen Stein mit Moos drauf", "Riech an 3 verschiedenen Pflanzen", "Find ein Tier-Versteck, zum Beispiel ein Loch oder ein Nest"], "unts": ["Lass dir von einer fremden Person etwas in der Gegend empfehlen", "Kauf einen Snack, den du noch nie probiert hast", "Mach ein Foto von einem lustigen Schild", "Mach einer Person ein Kompliment", "Geh eine Strecke zu Fuß, die ihr sonst fahrt", "Mach ein Selfie mit einer Statue", "Find einen Ort mit schöner Aussicht", "Halte jemandem die Tür auf", "Bestell etwas in einer anderen Sprache", "Mach ein Foto von einem Haus in deiner Lieblingsfarbe", "Find etwas, das es nur in dieser Stadt gibt", "Fahr eine Station mit einem anderen Verkehrsmittel als sonst"], "untl": ["Grüß 5 Leute im Vorbeigehen oder Vorbeifahren", "Kauf etwas in einem Hofladen oder an einem Selbstbedienungsstand", "Mach ein Foto mit einem Ortsschild", "Find ein Tier und gib ihm einen Namen", "Mach ein Foto von einem Traktor", "Trink etwas in einem Dorfwirtshaus", "Mach ein Panoramafoto", "Frag jemanden aus dem Ort nach einem Tipp", "Spiel „Ich sehe was, was du nicht siehst“", "Find den höchsten Kirchturm, den man sieht", "Mach ein Foto von dem schönsten Bauernhaus", "Erfinde eine Geschichte zu einem Ortsnamen"], "kins": ["Hüpf 10-mal auf einem Bein", "Zähl 5 rote Autos", "Wink einem Bus oder einer Straßenbahn", "Find einen Buchstaben von deinem Namen auf einem Schild", "Hüpf über 10 Pflastersteine, ohne die Ritzen zu berühren", "Mach eine Statue nach", "Mach ein lustiges Gesicht für ein Foto", "Find etwas Rotes und zeig es allen", "Sing ein Lied mit allen zusammen", "Zähl 5 Hunde", "Find eine Taube und mach nach, wie sie geht", "Gib einem Straßenmusiker eine Münze"], "kinl": ["Mach Tiergeräusche nach: Kuh, Schaf und Hahn", "Find eine Feder", "Lauf bis zum nächsten Baum und zurück", "Find 3 verschiedene Blumen oder Blätter", "Spring über einen Ast oder eine Pfütze", "Sag einem Tier „Hallo“", "Sammle 5 schöne Steine", "Hüpf 10-mal auf einem Bein", "Find einen Stock, der aussieht wie ein Buchstabe", "Mach ein lustiges Gesicht für ein Foto", "Zähl alle Kühe, die du siehst", "Bau einen kleinen Turm aus Steinen"], "hau": ["Bring jemanden zum Tanzen", "Lern die Namen von 3 neuen Leuten", "Bring die Gastgeberin oder den Gastgeber zum Lachen", "Wünsch dir ein Lied und sing mit", "Mach ein Gruppenfoto mit mindestens 5 Leuten", "Bring jemandem ungefragt ein Glas Wasser", "Erzähl einen Witz", "Hilf kurz beim Aufräumen", "Starte ein Spiel, zum Beispiel Uno oder „Wer bin ich“", "Find heraus, wer am weitesten angereist ist", "Mach jemandem ein ehrliches Kompliment", "Find heraus, woher sich zwei Gäste kennen"], "koe": ["Sag zu jemandem „Alaaf“ und schau, ob es zurückkommt", "Leg den Bierdeckel aufs Glas, wenn du genug hast", "Probier einen Halve Hahn oder Reibekuchen", "Mach ein Selfie, auf dem der ganze Dom drauf ist", "Find an der Hohenzollernbrücke ein Schloss mit deinem Anfangsbuchstaben", "Lern ein Wort Kölsch und benutz es", "Frag einen Köbes nach seinem Lieblingsessen", "Geh am Rhein entlang bis zur nächsten Brücke", "Riech an Kölnisch Wasser", "Zähl die Kölsch-Stangen auf einem Tablett (Kranz)", "Mach ein Foto vom Rhein mit Schiff", "Find heraus, wie viele Stufen der Domturm hat"], "ins": ["Radel bis zum Leuchtturm", "Bestell auf Niederländisch: „Een … alstublieft“", "Probier Kibbeling, Poffertjes oder Hagelslag", "Lern ein niederländisches Wort und benutz es", "Mach ein Foto auf der Düne mit dem Meer im Hintergrund", "Find eine Muschel und nimm sie mit", "Renn mit offener Jacke gegen den Wind", "Mach ein Foto mit einem Schaf im Hintergrund", "Geh barfuß am Strand", "Zähl die Fahrräder vor einem Supermarkt", "Wink der Fähre", "Find den schönsten Platz für den Sonnenuntergang"]};
+var CHP=3,tChBusy=false;
+function tChPts(tr){return(tr.ch||[]).filter(function(c){return c.s}).length*CHP}
+function tHash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000003;return h}
+function tChFill(tr){if(!tr||tPhase(tr)==="vor")return false;
+var wt=tr.wt||[],ch=tr.ch||[],old=JSON.stringify(ch);
+ch=ch.filter(function(c){return c.s||c.src==="a"||wt.some(function(w){return"k"+w.k===c.src})});
+var used=function(src,t){return ch.some(function(c){return c.src===src||c.t===t})};
+var fr=wt.filter(function(w){return w.by!==tr.id&&!used("k"+w.k,w.t)}).sort(function(a,b){return tHash(tr.id+a.k)-tHash(tr.id+b.k)});
+if(tPhase(tr)==="los")ch.forEach(function(c,i){if(c.src==="a"&&!c.s&&fr.length){var w=fr.shift();ch[i]={t:w.t,src:"k"+w.k,bn:w.bn,s:0}}});
+while(ch.length<2){if(fr.length){var w=fr.shift();ch.push({t:w.t,src:"k"+w.k,bn:w.bn,s:0});continue}
+var pool=(CHAL[tKey(tr)]||[]).filter(function(t){return!ch.some(function(c){return c.t===t})});if(!pool.length)break;
+ch.push({t:pool[rnd(pool.length)],src:"a",bn:"",s:0})}
+tr.ch=ch;if(JSON.stringify(ch)===old)return false;tr.pts=tTotal();return true}
+function tChHtml(tr,ph){var h='<h3>✍️ Aufgaben</h3>';
+if(ph==="vor")h+='<p class="note" style="margin-top:0">Zum Beginn bekommt jede Person 2 Aufgaben, die sie erfüllen muss: zuerst die, die ihr füreinander schreibt. Wenn zu wenige da sind, ergänzt die App passende Aufgaben. Jede erfüllte Aufgabe gibt '+CHP+' Punkte.</p>';
+else{h+='<ul class="tChList">'+(tr.ch||[]).map(function(c,i){
+return '<li'+(c.s?' class="done"':'')+'><span>'+(c.s?'✓ ':'')+esc(c.t)+'<small>'+(c.src==="a"?'Aufgabe von der App':'Aufgabe von '+esc(c.bn||"einer Person"))+'</small></span>'+(ph==="los"?'<button data-ch="'+i+'"'+(c.s?'':' class="primary"')+'>'+(c.s?'Zurück':'Erfüllt +'+CHP)+'</button>':'<b>'+(c.s?'+'+CHP:'–')+'</b>')+'</li>'}).join("")+'</ul>'}
+if(ph!=="aus"){var mine=(tr.wt||[]).filter(function(w){return w.by===tr.id}),oth=(tr.wt||[]).length-mine.length;
+h+='<label for="tripChIn" style="margin-top:6px">Aufgabe für die anderen schreiben</label>';
+if(mine.length<5)h+='<div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="tripChIn" maxlength="80" autocomplete="off" placeholder="z. B. Mach ein Foto mit einem Hund" value="'+esc(tripForm.ch||"")+'"><button data-t="chadd"'+(tChBusy?' disabled':'')+'>Dazu</button></div>';
+else h+='<p class="note" style="margin:0">Du hast schon 5 Aufgaben geschrieben.</p>';
+if(mine.length)h+='<ul class="tChList mine">'+mine.map(function(w){return '<li><span>'+esc(w.t)+'</span><button data-chdel="'+esc(w.k)+'">Löschen</button></li>'}).join("")+'</ul>';
+h+='<p class="note" style="margin-top:4px">'+(oth&&ph==="vor"?'Von den anderen: '+oth+(oth===1?' Aufgabe':' Aufgaben')+' (bleibt eine Überraschung). ':'')+(ph==="los"?'Neue Aufgaben von Freunden ersetzen noch offene Aufgaben von der App.':'Deine eigenen Aufgaben bekommst du nicht selbst.')+'</p>'}
+return h}
+function tChMark(i){var tr=me.trip,c=tr&&tr.ch&&tr.ch[i];if(!c||tPhase(tr)!=="los")return;
+c.s=c.s?0:1;tr.pts=tTotal();save();render();tripSched();toast(c.s?"+"+CHP+" Punkte":"−"+CHP+" Punkte")}
+function tChAdd(){var tr=me.trip,t=String(tripForm.ch||"").replace(/\s+/g," ").trim();
+if(t.length<3){toast("Bitte eine Aufgabe eingeben");return}
+tChBusy=true;render();
+api("/task",{team:tr.code,id:tr.id,n:tr.name,text:t}).then(function(){tripForm.ch="";toast("Aufgabe gespeichert");return tripPull()
+}).catch(function(e){toast(e.message==="dup"?"Diese Aufgabe gibt es schon":e.message==="voll"?"Es gibt schon zu viele Aufgaben":"Hat nicht geklappt. Bitte nochmal versuchen.")
+}).then(function(){tChBusy=false;render()})}
+function tChDel(k){var tr=me.trip;api("/deltask",{team:tr.code,id:tr.id,k:k}).then(function(){toast("Aufgabe gelöscht");return tripPull()}).catch(function(){toast("Hat nicht geklappt, bitte nochmal")})}
 function tripPayload(tr,join){return{team:tr.code,id:tr.id,n:tr.name,join:!!join,replace:false,bk:"1",d:tr.sk,dp:tr.pts,w:tr.sk,wp:tr.pts,lk:"",lp:0}}
 function tripPush(){var tr=me&&me.trip;if(!tr||!API)return Promise.resolve();if(tr.sent===tr.pts)return Promise.resolve();
 var v=tr.pts;return api("/sync",tripPayload(tr,false)).then(function(){tr.sent=v;save()})}
 function tripSched(){clearTimeout(tripPushT);tripPushT=setTimeout(function(){tripPush().then(tripPull).catch(function(){})},4000)}
 function tripPull(){var tr=me&&me.trip;if(!tr||!API)return Promise.resolve();
 return api("/state?team="+encodeURIComponent(tr.code)).then(function(j){if(me.trip!==tr)return;
-tr.tm=(j.members||[]).map(function(m){return{id:m.id,n:m.n,p:m.w===tr.sk?m.wp:0}});tr.last=Date.now();tr.err="";save()
+tr.tm=(j.members||[]).map(function(m){return{id:m.id,n:m.n,p:m.w===tr.sk?m.wp:0}});tr.wt=(j.tasks||[]).map(function(t){return{k:t.k,t:t.t,by:t.by,bn:t.bn}});tr.last=Date.now();tr.err="";if(tChFill(tr)&&tPhase(tr)==="los")tripSched();save()
 }).catch(function(){tr.err="Keine Verbindung. Es gilt der zuletzt geladene Stand."}).then(function(){render()})}
 function tripEnter(code,name){
 var info=tripParse(code);if(!info){toast("Dieser Ausflug-Code passt nicht");return}
@@ -1082,7 +1124,7 @@ var tr=me.trip,c=tr.board[i];if(!c||c.s||tPhase(tr)!=="los")return;
 var before=tTotal(),lb=tLines(tr.board),rb=tRing(tr.board);
 c.s=1;tr.found.push(c.t);
 var after=tTotal(),d=after-before,la=tLines(tr.board),ra=tRing(tr.board);tripSel=-1;
-if(tr.board.every(function(x){return x.s})){tr.banked=after;tr.board=tripBoard(tr,tr.found);bingo("Karte voll!","+"+d+" Punkte, neue Ausflugs-Karte",2)}
+if(tr.board.every(function(x){return x.s})){tr.banked=after-tChPts(tr);tr.board=tripBoard(tr,tr.found);bingo("Karte voll!","+"+d+" Punkte, neue Ausflugs-Karte",2)}
 else if(ra&&!rb)bingo("Kreis!","Alle Randfelder: +4 Bonus",3);
 else if(la>lb)bingo("Bingo!","Reihe voll: +"+(la-lb)*2+" Bonus",1);
 else toast("+"+d+" Punkte");
@@ -1097,14 +1139,17 @@ var on=tr.board.map(function(x){return x.t}),a=tripPool(tr).filter(function(t){r
 if(!a.length)a=tripPool(tr).filter(function(t){return on.indexOf(t)<0});
 if(!a.length){toast("Keine weitere Aufgabe verfügbar");return}
 c.t=a[rnd(a.length)];tr.skips--;tripSel=-1;save();render()}
-var TFORM={tripName:"name",tripCode:"code",tripSD:"sd",tripST:"st",tripED:"ed",tripET:"et"};
+var TFORM={tripChIn:"ch",tripName:"name",tripCode:"code",tripSD:"sd",tripST:"st",tripED:"ed",tripET:"et"};
 function tPrev(){var pv=$("tripPrev");if(pv)pv.textContent="Aufgaben passend zu: "+tLabel(tFormInfo())}
 $("trip").addEventListener("input",function(e){var f=TFORM[e.target.id];if(f){tripForm[f]=e.target.value;if(f==="sd")tPrev()}});
+$("trip").addEventListener("keydown",function(e){if(e.target.id==="tripChIn"&&e.key==="Enter"){e.preventDefault();if(!tChBusy&&me.trip)tChAdd()}});
 $("trip").addEventListener("change",function(e){var f=TFORM[e.target.id];if(f){tripForm[f]=e.target.value;
 if(f==="sd"){var a=tIn(tripForm.sd,tripForm.st||"00:00"),b=tIn(tripForm.ed,tripForm.et||"00:00");if(!isNaN(a)&&(isNaN(b)||b<=a)){tripForm.ed=tripForm.sd;var ed=$("tripED");if(ed)ed.value=tripForm.ed}}
 tPrev()}});
 $("trip").addEventListener("click",function(e){
-var b=e.target.closest?e.target.closest("[data-t],[data-ti],[data-act],[data-vr]"):null;if(!b||b.disabled)return;
+var b=e.target.closest?e.target.closest("[data-t],[data-ti],[data-act],[data-vr],[data-ch],[data-chdel]"):null;if(!b||b.disabled)return;
+if(b.hasAttribute("data-ch")){tChMark(+b.getAttribute("data-ch"));return}
+if(b.hasAttribute("data-chdel")){tChDel(b.getAttribute("data-chdel"));return}
 if(b.hasAttribute("data-act")){tripForm.act=b.getAttribute("data-act");render();return}
 if(b.hasAttribute("data-vr")){tripForm.vr=b.getAttribute("data-vr");render();return}
 if(b.hasAttribute("data-ti")){var i=+b.getAttribute("data-ti");tripSel=tripSel===i?-1:i;render();return}
@@ -1121,6 +1166,7 @@ else if(a==="undo")tripUnmark(tripSel);
 else if(a==="swap")tripSwap(tripSel);
 else if(a==="sclose"){tripSel=-1;render()}
 else if(a==="share")tripShare();
+else if(a==="chadd")tChAdd();
 else if(a==="ref")tripPush().then(tripPull).catch(function(){tripPull()});
 else if(a==="leave"){if(!tripLeaveT){tripLeaveT=setTimeout(function(){tripLeaveT=0;render()},4000);render();return}
 clearTimeout(tripLeaveT);tripLeaveT=0;api("/leave",{team:tr.code,id:tr.id,n:tr.name}).catch(function(){});me.trip=null;tripSel=-1;save();render();toast("Ausflug verlassen")}
