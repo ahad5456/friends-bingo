@@ -19,7 +19,24 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--surface);border-top:1px solid var(--line);padding:6px max(6px,calc((100% - 640px)/2)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:4px 2px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:.8rem;font-weight:700;box-shadow:none}
+.nav button i{font-style:normal;font-size:1.45rem;line-height:1.1;filter:grayscale(.6);opacity:.75}
+.nav button[aria-current="page"]{color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent)}
+.nav button[aria-current="page"] i{filter:none;opacity:1}
+.nav .dot{position:absolute;top:6px;left:calc(50% + 10px);width:11px;height:11px;border-radius:50%;background:#e8590c;border:2px solid var(--surface)}
+.nav .dot[hidden]{display:none}
+#nowBar:empty{display:none}
+#nowBar{display:grid;gap:8px;margin:0 0 14px}
+#nowBar button{width:100%;text-align:left;font-weight:700;border:2px solid var(--pri)}
+details.fold{margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 12px}
+details.fold>summary{cursor:pointer;list-style:none;font-weight:700;padding:13px 0;min-height:24px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary:after{content:"▸";float:right;transition:transform .2s}
+details.fold[open]>summary:after{transform:rotate(90deg)}
+details.fold[open]{padding-bottom:12px}
+.foldBtn{width:100%;margin-top:6px}
 h1,h2,.pts,.big{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif}
 h1{font-size:2.3rem;line-height:1;margin:6px 0 4px;font-weight:800;letter-spacing:-.02em}
 .sub{color:var(--muted);margin:0 0 16px}
@@ -53,7 +70,7 @@ input{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);b
 .team{display:flex;justify-content:space-between;color:var(--muted);margin:4px 2px 10px}
 .note{color:var(--muted);font-size:.9rem;margin-top:14px}
 .empty{text-align:center;color:var(--muted);padding:18px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+.toast{position:fixed;z-index:7;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
 .toast.show{opacity:1}
 canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #splash{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:#0E0B1A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .45s;animation:splashOut .45s ease 2.8s forwards}
@@ -108,6 +125,7 @@ canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none
 .tripSub{margin:0 0 10px;color:var(--muted);font-size:.92rem}
 .tActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
 .tActs button{min-height:54px;font-size:.95rem}
+.tGrp{margin:10px 0 2px;font-weight:700;font-size:.92rem;color:var(--muted)}
 .tActs button[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 #trip label{display:block;margin:10px 0 4px;font-weight:700}
 #trip select{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
@@ -118,8 +136,36 @@ canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none
 .tripCode{word-break:break-all}
 #tripOpen{width:100%}
 #tripArch{margin-top:10px}
+#solo{margin-top:14px}
+#solo:empty{display:none}
+.soloFlag{margin:12px 0 4px;font-size:1.05rem}
+#solo .board{margin-bottom:6px}
+#solo .cell.red[aria-pressed="true"]{background:#d6336c;border-color:#d6336c;color:#fff}
+#solo .cell.grn[aria-pressed="true"]{background:#2f9e44;border-color:#2f9e44;color:#fff}
+.soloRes{text-align:center;font-size:1.15rem;font-weight:800;margin:10px 0;padding:10px;border-radius:12px;border:2px dashed var(--pri)}
+#pass{margin-top:10px}
+#pass:empty{display:none}
+#pass label{display:block;margin:10px 0 4px;font-weight:700}
+#psOpen{width:100%}
+.psTop{display:grid;grid-template-columns:70px 1fr;gap:14px;align-items:center;margin:4px 0 10px}
+.psGlass{position:relative;width:62px;height:92px;border:3px solid var(--ink);border-top:0;border-radius:0 0 26px 26px;overflow:hidden;background:var(--bg)}
+.psGlass i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffb347,#ff7b2c);transition:height .6s}
+.psGlass i:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:rgba(255,255,255,.7)}
+.psGoal b{font-size:1.5rem;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.psPeople{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.psPeople span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.88rem;background:var(--bg)}
+.psPeople span.ok{border-color:var(--pri);font-weight:700}
+.psList{list-style:none;margin:4px 0 8px;padding:0}
+.psList li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;background:var(--surface)}
+.psList li.done{border:2px solid var(--pri)}
+.psList li small{display:block;color:var(--muted);font-size:.82rem}
+.psList li button{min-height:42px;padding:6px 12px;white-space:nowrap}
+.psWin{text-align:center;font-size:1.15rem;font-weight:800;margin:4px 0 10px;padding:10px;border-radius:12px;background:var(--pri);color:var(--pri-ink)}
+.psWeeks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.psWeeks button[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 #tripArch:empty{display:none}
 #tArchBtn{width:100%}
+.tArchTop{width:100%;min-height:40px;margin:0 0 10px;font-size:.92rem}
 .tArchList{list-style:none;margin:8px 0 0;padding:0}
 .tArchList>li{margin-bottom:8px}
 .tArchItem{width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;min-height:60px}
@@ -220,6 +266,9 @@ button.gold{width:100%;background:#f5c542;color:#3b0f12;border:2px solid #fff3c4
 .open .a-wobble{animation:a-wobble .9s ease-in-out .7s infinite}
 @media (prefers-reduced-motion:reduce){.advPanel{transition:none}.advDoor .advE{animation:none!important}.advSnow{display:none}}
 #team label{display:block;margin:10px 0 4px;font-weight:700}
+.tTabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tTabs button{min-height:42px;padding:6px 12px;font-size:.92rem}
+.tTabs button[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 #team h3,#wkTeam h3{font-size:1rem;margin:18px 0 8px}
 #team input+label{margin-top:12px}
 .tmine li{align-items:center}
@@ -234,7 +283,8 @@ button.gold{width:100%;background:#f5c542;color:#3b0f12;border:2px solid #fff3c4
 .winner{margin-top:22px;background:var(--sun);color:#1D2733;border-radius:14px;padding:12px 16px}
 .winner strong{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.15rem}
 .winner small{display:block;margin-top:2px}
-.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell span{overflow-wrap:anywhere;hyphens:auto}
 .cell{min-height:118px;padding:8px;text-align:left;font-size:.88rem;line-height:1.25;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font-weight:400;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .cell[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .cell.sel{outline:3px solid var(--sun);outline-offset:2px}
@@ -280,7 +330,6 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <main>
 <div class="advLights xlights" aria-hidden="true"></div>
 <h1>Friends Bingo</h1>
-<p class="sub">Neun Dinge, die man in der Freizeit sieht. Hake sie ab, sammle Reihen. Pro Tag darfst du dreimal Felder tauschen.</p>
 
 <section id="join" hidden>
 <label for="nick"><strong>Wie sollen dich die anderen nennen?</strong></label>
@@ -291,10 +340,11 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 </section>
 
 <section id="game" hidden>
+<div class="pg" id="pg-bingo">
+<p class="sub">Neun Dinge, die man in der Freizeit sieht. Hake sie ab, sammle Reihen. Pro Tag darfst du dreimal Felder tauschen.</p>
 <div class="me"><div><strong id="meName"></strong><small id="meInfo"></small></div><div class="big" id="meScore">0</div></div>
 <div id="homeHint" hidden><p>📲 <strong>Tipp:</strong> Lege die App auf deinen Startbildschirm, dann bleibt dein Spielstand sicher. In Chrome: Menü ⋮ und „Zum Startbildschirm hinzufügen" oder „App installieren". Beim iPhone: Teilen-Symbol und „Zum Home-Bildschirm".</p><button id="hintX">Verstanden</button></div>
-<section id="trip"></section>
-<section id="tripArch"></section>
+<div id="nowBar"></div>
 <section id="adv" hidden>
 <div class="advLights" aria-hidden="true"></div>
 <div class="advHead"><h2 id="advTitle">🌴 Adventkalender</h2></div>
@@ -318,9 +368,18 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <div class="board" id="board"></div>
 <div class="act" id="act"></div>
 <p class="note">Reihe, Spalte oder Diagonale voll: +2 Bonus. Alle 8 Randfelder (Kreis): +4 Bonus. Ganze Karte voll: +5 Bonus und eine neue Karte.</p>
-
+</div>
+<div class="pg" id="pg-themen" hidden>
+<h2>Themen-Bingo</h2>
+<p class="sub" style="margin-top:0">Eigene Karten für Ausflüge, Partys und Dates.</p>
+<section id="solo"></section>
+<section id="trip"></section>
+<section id="tripArch"></section>
+</div>
+<div class="pg" id="pg-team" hidden>
 <section id="team" hidden>
 <h2 id="tH">Team</h2>
+<div class="tTabs" id="tTabs" hidden></div>
 <div class="card" id="tRestore" hidden style="margin-bottom:12px"><p class="task" id="tRestoreTxt"></p><div class="btns"><button class="primary" id="tRestoreYes">Stand wiederherstellen</button><button id="tRestoreNo">Neu beginnen</button></div></div>
 <div id="tJoin">
 <p class="note" style="margin-top:0">Mit Name und Teamcode siehst du das Ranking der Gruppe und teilst Aufgaben mit allen.</p>
@@ -328,7 +387,7 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <input id="tName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname">
 <label for="tCode">Teamcode</label>
 <input id="tCode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Teamcode">
-<div class="btns" style="grid-template-columns:1fr;margin-top:12px"><button class="primary" id="tGo">Team beitreten</button></div>
+<div class="btns" style="grid-template-columns:1fr;margin-top:12px"><button class="primary" id="tGo">Team beitreten</button><button id="tAddNo" hidden>Abbrechen</button></div>
 <div class="card" id="tAsk" hidden style="margin-top:12px"><p class="task" id="tAskTxt"></p><div class="btns"><button class="primary" id="tAskYes">Ja, das bin ich</button><button id="tAskNo">Anderer Name</button></div></div>
 </div>
 <div id="tIn" hidden>
@@ -336,15 +395,16 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <p class="note" id="tInfo" style="margin-top:4px"></p>
 <div class="btns" style="grid-template-columns:1fr 1fr"><button id="tRef">Aktualisieren</button><button id="tLeave">Team verlassen</button></div>
 <div id="tLiga" hidden>
-<h3 id="tLigaH">Liga</h3>
+<details class="fold"><summary id="tLigaH">Liga</summary>
 <div class="tabs" role="group" aria-label="Sortierung der Liga" id="lgTabs" style="grid-template-columns:1fr 1fr"><button data-s="a" aria-pressed="true">Durchschnitt</button><button data-s="s" aria-pressed="false">Summe</button></div>
 <p class="note" style="margin:8px 0 4px"><b>Diese Woche</b></p>
 <ol class="rank" id="lgWeek" style="list-style:none;margin:0;padding:0"></ol>
 <p class="note" style="margin:10px 0 4px"><b>Heute</b></p>
 <ol class="rank" id="lgDay" style="list-style:none;margin:0;padding:0"></ol>
 <p class="note" id="lgNote" style="margin-top:4px">Ø ist der Durchschnitt pro aktiver Person (aktiv = in den letzten 14 Tagen gespielt), Σ ist die Summe aller Punkte im Team.</p>
+</details>
 </div>
-<button id="tSetBtn" aria-expanded="false" aria-controls="tSet" style="width:100%;margin-top:6px">Teamname und Liga einstellen</button>
+<button id="tSetBtn" class="foldBtn" aria-expanded="false" aria-controls="tSet">Teamname und Liga einstellen</button>
 <div id="tSet" hidden style="margin-top:8px">
 <p class="note" style="margin-top:0">Der Teamname und der Liga-Code gelten für das ganze Team. Teams mit demselben Liga-Code treten gegeneinander an, alle spielen aber weiter einzeln. Andere Teams sehen nur euren Teamnamen und die Teamwerte, nie eure Namen oder den Teamcode.</p>
 <label for="tTN">Teamname</label>
@@ -353,13 +413,17 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <input id="tLG" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code, den alle Teams gemeinsam haben">
 <div class="btns" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="primary" id="tSetSave">Speichern</button><button id="tSetOff" hidden>Liga verlassen</button></div>
 </div>
-<h3>Aufgabe fürs ganze Team</h3>
+<details class="fold"><summary>✏️ Eigene Team-Aufgaben</summary>
 <div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="tTask" maxlength="80" autocomplete="off" placeholder="Was sieht man in der Freizeit?" aria-label="Neue Aufgabe fürs Team"><button class="primary" id="tAdd">Hinzufügen</button></div>
 <p class="note" id="tTaskInfo" style="margin-top:6px"></p>
 <button id="tListBtn" aria-expanded="false" aria-controls="tMine" style="width:100%;margin-top:6px">Alle Team-Aufgaben anzeigen</button>
 <ul class="top tmine" id="tMine" hidden></ul>
+</details>
 </div>
 </section>
+<section id="pass"></section>
+</div>
+<div class="pg" id="pg-ich" hidden>
 <h2>Dein Stand</h2>
 <div class="stats">
 <div class="stat"><b id="sDay">0</b><span>Heute</span></div>
@@ -374,15 +438,18 @@ textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);bo
 <p class="note">Zum Vergleichen im Team: Stand als Text kopieren und in euren Gruppenchat schicken. Deinen Namen schreibst du im Chat selbst dazu. Eine Woche läuft von Montag bis Sonntag 24:00, dann erscheint der Wochenabschluss.</p>
 <div class="btns" style="grid-template-columns:1fr 1fr"><button class="primary" id="share">Stand kopieren</button><button id="toggleTxt">Text anzeigen</button></div>
 <textarea id="txt" readonly hidden aria-label="Stand als Text"></textarea>
+<details class="fold"><summary>🛠️ Wochenabschluss nicht erschienen?</summary>
 <p class="note">Falls der Wochenabschluss am Montag bei dir nicht erschienen ist, kannst du die neue Woche hier von Hand starten. Dann stehen die Wochenpunkte auf 0 und du bekommst eine neue Karte.</p>
 <div class="btns" style="grid-template-columns:1fr"><button id="manWeek">Neue Woche von Hand starten</button></div>
-<p class="note" style="font-size:.8rem">Version 5.11.2026</p>
-
-
-
+</details>
+<details class="fold"><summary>ℹ️ Spielregeln und Hinweise</summary>
 <p class="note">Es geht nur ums Sehen. Bitte nichts fotografieren und niemanden ansprechen oder bloßstellen. Alle Aufgaben zählen auf Ehrenwort.</p>
 <p class="note">Eine neue Runde mit neuer Karte startet immer am Montag um 0:00 (also Sonntag um Mitternacht) mit dem Wochenabschluss.</p>
 <p class="note">Dein Spielstand liegt nur in diesem Browser auf diesem Gerät. Wenn du den Browserverlauf löschst, ist er weg.</p>
+</details>
+<p class="note" style="font-size:.8rem">Version 5.11.2026</p>
+</div>
+<nav class="nav" id="nav" aria-label="Bereiche"><button data-pg="bingo" aria-current="page"><i>🎯</i><span>Bingo</span></button><button data-pg="themen"><i>🎲</i><span>Themen</span><b class="dot" id="dotThemen" hidden></b></button><button data-pg="team"><i>👥</i><span>Team</span><b class="dot" id="dotTeam" hidden></b></button><button data-pg="ich"><i>📊</i><span>Ich</span></button></nav>
 </section>
 </main>
 <div class="wk" id="wk" role="dialog" aria-modal="true" aria-labelledby="wkT" hidden>
@@ -666,7 +733,7 @@ $("meInfo").textContent=me.board.filter(function(x){return x.s}).length+"/9 auf 
 var st=stats();$("sDay").textContent=st.day;$("sWeek").textContent=st.week;
 if(!$("hist").hidden)renderHist();
 $("txt").value="Friends Bingo\nHeute: "+st.day+" Punkte\nDiese Woche: "+st.week+" Punkte\nLetzte Woche: "+st.last+" Punkte";
-renderTeam();renderAdv();renderTrip();renderTArch();
+renderTeam();renderAdv();renderSolo();renderTrip();renderTArch();renderPass();renderNav();
 }
 
 function mark(i){
@@ -755,7 +822,7 @@ var o=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.
 var req=fetch(API+path,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error)||"Fehler");return j})});
 var to=new Promise(function(_,no){setTimeout(function(){no(new Error("Zeit"))},12000)});
 return Promise.race([req,to])}
-function snapshot(){var o={};for(var k in me)if(k!=="team"&&k!=="tm"&&k!=="custom"&&k!=="tat"&&k!=="catchUp"&&k!=="trip")o[k]=me[k];var t=JSON.stringify(o);return t.length>90000?"":t}
+function snapshot(){var o={};for(var k in me)if(k!=="team"&&k!=="tm"&&k!=="custom"&&k!=="tat"&&k!=="catchUp"&&k!=="trip"&&k!=="solo"&&k!=="teams"&&k!=="ps")o[k]=me[k];var t=JSON.stringify(o);return t.length>90000?"":t}
 function myPayload(join,replace){
 var st=stats(),B=wedB(Date.now()),pb=wedPrev(B);
 return{team:me.team.code,id:me.team.id,n:me.team.name,join:!!join,replace:!!replace,bk:snapshot(),d:dstr(new Date()),dp:st.day,w:dstr(B),wp:st.week,lk:dstr(pb),lp:st.last}}
@@ -763,11 +830,27 @@ function push(force,join,replace){
 if(!API||!me||!me.team)return Promise.resolve();
 var p=myPayload(join,replace),sig=JSON.stringify([p.n,p.d,p.dp,p.w,p.wp,p.lk,p.lp,p.bk,TM.lg,TM.tn]);
 if(!force&&sig===lastSent&&Date.now()-lastSentAt<30*60000)return Promise.resolve();
-return api("/sync",p).then(function(){lastSent=sig;lastSentAt=Date.now()})}
+return api("/sync",p).then(function(){lastSent=sig;lastSentAt=Date.now();pushOthers(p)})}
+function pushOthers(p){(me.teams||[]).forEach(function(o){var q={};for(var k in p)q[k]=p[k];q.team=o.team.code;q.id=o.team.id;q.n=o.team.name;q.join=false;q.replace=false;api("/sync",q).catch(function(){})})}
+var MAXT=5;
+function tStash(){if(!me.team)return;if(!Array.isArray(me.teams))me.teams=[];me.teams.push({team:me.team,tm:me.tm||[],custom:me.custom||{},tn:TM.tn,lg:TM.lg});me.team=null;me.tm=[];me.custom={};TM.tn="";TM.lg="";TM.liga=null;TM.last=0;TM.err="";psReset()}
+function tUnstash(i){var o=(me.teams||[]).splice(i,1)[0];if(!o)return;me.team=o.team;me.tm=o.tm||[];me.custom=o.custom||{};TM.tn=o.tn||"";TM.lg=o.lg||"";TM.liga=null;TM.last=0;TM.err="";psReset()}
+function tLabelOf(t,tn){return tn||t.code}
+function renderTabs(){var box=$("tTabs");var ot=me.teams||[];
+if(!me.team&&!ot.length){box.hidden=true;return}
+var h="";if(me.team)h+='<button aria-pressed="'+(!TM.adding)+'" data-tt="-1">'+esc(tLabelOf(me.team,TM.tn))+'</button>';
+ot.forEach(function(o,i){h+='<button aria-pressed="false" data-tt="'+i+'">'+esc(tLabelOf(o.team,o.tn))+'</button>'});
+if(ot.length+(me.team?1:0)<MAXT)h+='<button data-tt="add" aria-pressed="'+(!!TM.adding)+'">➕ Weiteres Team</button>';
+box.innerHTML=h;box.hidden=false}
+$("tTabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-tt]"):null;if(!b)return;var v=b.getAttribute("data-tt");
+if(v==="add"){if(TM.adding)return;TM.adding=true;$("tCode").value="";$("tAddNo").hidden=false;if(me.team)$("tName").value=me.team.name;render();return}
+if(v==="-1"){if(TM.adding){TM.adding=false;$("tAddNo").hidden=true;render()}return}
+TM.adding=false;$("tAddNo").hidden=true;tStash();tUnstash(+v);save();render();pull()});
+$("tAddNo").onclick=function(){TM.adding=false;this.hidden=true;render()};
 function schedPush(){if(!API||!me||!me.team)return;clearTimeout(pushT);pushT=setTimeout(function(){push(false).catch(function(){})},8000)}
 function applyTasks(list){
 var n={},now=Date.now();
-list.forEach(function(t){n["u"+t.k]={t:t.t,by:t.by,bn:t.bn}});
+PS.mark="";list.forEach(function(t){if(String(t.t).indexOf(PSM)===0){var c=String(t.t).slice(PSM.length);if(psParse(c))PS.mark=c;return}n["u"+t.k]={t:t.t,by:t.by,bn:t.bn}});
 for(var k in me.custom){var e=me.custom[k];if(!n[k]&&e.at&&now-e.at<120000)n[k]=e}
 me.custom=n}
 function pull(){
@@ -776,7 +859,7 @@ TM.busy=true;renderTeam();
 var pwB=pendingWeek(),q="/state?team="+encodeURIComponent(me.team.code)+"&d="+dstr(new Date())+"&w="+dstr(wedB(Date.now()))+(pwB?"&pw="+dstr(wedPrev(pwB)):"");
 return api(q).then(function(j){
 var ol=TM.lg+"|"+TM.tn;TM.tn=j.tn||"";TM.lg=j.lg||"";TM.liga=j.liga||null;if(TM.lg&&TM.lg+"|"+TM.tn!==ol)schedPush();
-me.tm=j.members||[];applyTasks(j.tasks||[]);TM.err="";TM.last=Date.now();save()
+me.tm=j.members||[];applyTasks(j.tasks||[]);TM.err="";TM.last=Date.now();save();psPull()
 }).catch(function(){TM.err="Keine Verbindung zum Team. Es gilt der zuletzt geladene Stand."}).then(function(){
 TM.busy=false;render();fillWkRank()})}
 function rankRows(vf){
@@ -813,7 +896,7 @@ $("lgDay").innerHTML=ligaHtml(ligaRows("ad","sd",TM.lgSort),TM.lgSort)}
 function renderTeam(){
 var box=$("team");if(!box)return;
 box.hidden=!API;if(!API)return;
-var inTeam=!!(me&&me.team);
+renderTabs();var inTeam=!!(me&&me.team)&&!TM.adding;
 $("tJoin").hidden=inTeam;$("tIn").hidden=!inTeam;
 if(!inTeam){$("tH").textContent="Team";return}
 var st=stats(),B=wedB(Date.now()),wk=dstr(B),dk=dstr(new Date());
@@ -865,15 +948,16 @@ var b=this;
 if(!leaveT){b.textContent="Wirklich? Nochmal tippen";leaveT=setTimeout(function(){leaveT=0;b.textContent="Team verlassen"},4000);return}
 clearTimeout(leaveT);leaveT=0;b.textContent="Team verlassen";
 var t=me.team;api("/leave",{team:t.code,id:t.id}).catch(function(){});
-me.team=null;me.tm=[];me.custom={};TM.tn="";TM.lg="";TM.liga=null;render();save();toast("Team verlassen")};
-function joinFail(old,e){me.team=old||null;toast(e&&e.message==="vergeben"?"Der Name ist im Team schon vergeben":e&&e.message==="voll"?"Das Team ist voll":"Beitritt hat nicht geklappt, bitte nochmal versuchen")}
+me.team=null;me.tm=[];me.custom={};TM.tn="";TM.lg="";TM.liga=null;psReset();if(me.teams&&me.teams.length){tUnstash(0);pull()}render();save();toast("Team verlassen")};
+function joinFail(old,e){me.team=old||null;if(TM.addIdx>=0&&!me.team){tUnstash(TM.addIdx)}TM.addIdx=-1;toast(e&&e.message==="vergeben"?"Der Name ist im Team schon vergeben":e&&e.message==="voll"?"Das Team ist voll":"Beitritt hat nicht geklappt, bitte nochmal versuchen")}
 function doJoin(n,c,replace,alone){
-var old=me.team;me.team={code:c,id:rid(),name:n};TM.pend=null;
+TM.addIdx=-1;if(TM.adding&&me.team){tStash();TM.addIdx=me.teams.length-1}TM.adding=false;$("tAddNo").hidden=true;
+var old=me.team;me.team={code:c,id:rid(),name:n};me.tm=[];me.custom={};TM.pend=null;
 var pre=replace?api("/restore",{team:c,id:me.team.id,n:n}).catch(function(){return null}):Promise.resolve(null);
 return pre.then(function(rs){
 return push(true,true,replace).then(function(){
 if(rs&&rs.found){try{var sn=JSON.parse(rs.bk);if(sn&&((sn.log||[]).length>(me.log||[]).length||Object.keys(sn.weeks||{}).length>Object.keys(me.weeks||{}).length))TM.pend=sn}catch(e){}}
-return pull()}).then(function(){toast(alone?"Neues Team angelegt. Stimmt der Code?":"Du bist im Team")})
+return pull()}).then(function(){TM.addIdx=-1;toast(alone?"Neues Team angelegt. Stimmt der Code?":"Du bist im Team")})
 }).catch(function(e){joinFail(old,e)}).then(function(){save();render();renderRestore()})}
 function renderRestore(){
 var sn=TM.pend,box=$("tRestore");
@@ -883,7 +967,7 @@ $("tRestoreTxt").textContent="Ich habe deinen gespeicherten Stand gefunden (Rund
 box.hidden=false}
 $("tRestoreYes").onclick=function(){
 var sn=TM.pend;if(!sn)return;
-for(var k in sn){if(k==="team"||k==="tm"||k==="custom")continue;me[k]=sn[k]}
+for(var k in sn){if(k==="team"||k==="tm"||k==="custom"||k==="teams"||k==="trip"||k==="ps")continue;me[k]=sn[k]}
 me.catchUp=false;TM.pend=null;save();render();renderRestore();checkWeek();push(true).catch(function(){});toast("Stand wiederhergestellt")};
 $("tRestoreNo").onclick=function(){TM.pend=null;renderRestore()};
 $("tAskYes").onclick=function(){var a=TM.ask;$("tAsk").hidden=true;TM.ask=null;if(a)doJoin(a.n,a.c,true,false).then(function(){$("tGo").disabled=false})};
@@ -892,6 +976,7 @@ $("tGo").onclick=function(){
 var n=$("tName").value.replace(/\s+/g," ").trim().slice(0,20),c=normCode($("tCode").value),btn=this;
 if(!n){toast("Bitte einen Namen eingeben");return}
 if(c.length<4){toast("Bitte den Teamcode eingeben");return}
+if((me.team&&me.team.code===c)||(me.teams||[]).some(function(o){return o.team.code===c})){toast("In diesem Team bist du schon");return}
 btn.disabled=true;
 api("/state?team="+encodeURIComponent(c)).then(function(j){
 var ms=j.members||[],same=ms.some(function(m){return String(m.n).toLowerCase()===n.toLowerCase()});
@@ -920,11 +1005,95 @@ setInterval(function(){if(!document.hidden&&me&&me.team&&Date.now()-TM.last>10*6
 var ADV=[{"t": "Ein Adventkranz, egal wo: im Fenster, im Café oder im Geschäft", "e": "🦖🎄", "a": "bounce", "c": "Ein Dino schmückt den Christbaum. Er hat ein bisschen zu viel Lametta erwischt."}, {"t": "Ein Fenster mit Lichterkette oder Stern", "e": "🐱🛷", "a": "slide", "c": "Eine Katze fährt Schlitten. Bremsen hat sie nie gelernt."}, {"t": "Jemand trägt ein verpacktes Geschenk", "e": "🐧🎁", "a": "bounce", "c": "Ein Pinguin liefert ein Geschenk. Es ist ein Fisch."}, {"t": "Ein Christbaum mit Kugeln, im Fenster, im Geschäft oder auf einem Platz", "e": "⛄🕺", "a": "spin", "c": "Ein Schneemann tanzt Disco. Er schmilzt nur ein bisschen."}, {"t": "Etwas Glitzerndes in einem Schaufenster oder an einer Person", "e": "🦌🔴", "a": "pulse", "c": "Rudolphs Nase leuchtet. Heute ist wirklich Nebel."}, {"t": "Ein Nikolaus, ein Nikolosackerl oder ein Schokonikolo", "e": "🎅🛹", "a": "slide", "c": "Der Nikolaus auf dem Skateboard. Der Sack hüpft mit."}, {"t": "Jemand trinkt Punsch, Glühwein oder Tee aus einem Becher", "e": "🐶🧣", "a": "wobble", "c": "Ein Hund im Strickschal. Er sieht ein bisschen stolz aus."}, {"t": "Eine Krippe oder Weihnachtsfigur in einem Schaufenster", "e": "🐊🎅", "a": "shake", "c": "Ein Krokodil im Weihnachtsmann-Kostüm. Niemand traut sich zu fragen."}, {"t": "Jemand isst gebrannte Mandeln, Maroni oder Lebkuchen", "e": "🐭🍪", "a": "slide", "c": "Eine Maus klaut einen Keks, der größer ist als sie."}, {"t": "Ein Weihnachtsmarkt-Stand oder eine Hütte mit Lichtern", "e": "🛸🎄", "a": "float", "c": "Ein Ufo landet auf dem Christkindlmarkt. Es wollte nur einen Punsch."}, {"t": "Ein Hund oder eine Katze mit Weihnachtsdeko", "e": "🐙🎁", "a": "wobble", "c": "Ein Oktopus packt acht Geschenke gleichzeitig ein."}, {"t": "Jemand singt oder summt ein Weihnachtslied", "e": "🦆🎤", "a": "bounce", "c": "Eine Ente singt Stille Nacht. Leicht schief, aber mit Gefühl."}, {"t": "Ein Lichterbogen oder Stern über einer Straße", "e": "🐻☃️", "a": "pulse", "c": "Ein Bär baut einen Schneemann. Der Schneemann hat Angst."}, {"t": "Jemand trägt einen Weihnachtspullover", "e": "🤖🎅", "a": "shake", "c": "Ein Roboter als Weihnachtsmann. Ho. Ho. Ho. Piep."}, {"t": "Jemand ist mit mehr als drei Einkaufssackerln unterwegs", "e": "🐢🎁", "a": "slide", "c": "Eine Schildkröte bringt ein Geschenk. Es kommt nächstes Jahr an."}, {"t": "Ein Schneemann, egal ob aus Schnee, Plastik oder aufblasbar", "e": "🦄🌈", "a": "float", "c": "Ein Einhorn zieht den Schlitten. Mit Regenbogen als Zugabe."}, {"t": "Ein aufblasbarer Weihnachtsmann oder ein Lichter-Rentier", "e": "🐸☃️", "a": "bounce", "c": "Ein Frosch baut einen Schneemann. Er braucht dafür eine Leiter."}, {"t": "Jemand mit rotem oder grünem Schal oder Haube", "e": "🦖⛷️", "a": "slide", "c": "Ein Dino auf Skiern. Der Schwanz ist die Bremse."}, {"t": "Jemand hält eine Kerze, Laterne oder Wunderkerze", "e": "🐔🎄", "a": "wobble", "c": "Ein Huhn thront auf der Christbaumspitze. Es ist der neue Stern."}, {"t": "Ein Christbaum-Verkauf oder ein Baum, der transportiert wird", "e": "🚀🎅", "a": "float", "c": "Der Weihnachtsmann im Raumschiff. Heute liefert er bis zum Mond."}, {"t": "Etwas Beleuchtetes, nachdem es dunkel geworden ist", "e": "🦉🕯️", "a": "pulse", "c": "Eine Eule hält Wache in der längsten Nacht des Jahres."}, {"t": "Jemand packt Geschenke ein oder trägt eine große Schleife", "e": "🐷🍪", "a": "shake", "c": "Ein Schwein isst alle Kekse. Für den Weihnachtsmann blieb ein Brösel."}, {"t": "Jemand kauft in letzter Minute Geschenke oder einen Baum", "e": "🧝💨", "a": "shake", "c": "Ein Wichtel packt in letzter Minute noch 400 Geschenke ein."}, {"t": "Jemand wünscht jemandem Frohe Weihnachten", "e": "🦖🐱🦌🎅", "a": "slide", "c": "Die große Weihnachtsparade: Dino, Katze, Rentier und Weihnachtsmann. Frohe Weihnachten!"}];
 var DAY=[{"t": "Jemand trägt eine Sonnenbrille, obwohl keine Sonne scheint", "e": "😎🌧️", "a": "shake", "c": "Ein Regentropfen mit Sonnenbrille. Er findet sich sehr cool.", "b": "Zwei Leute mit Sonnenbrille, die sich unterhalten"}, {"t": "Ein Hund wartet geduldig vor einem Geschäft", "e": "🐶⏳", "a": "pulse", "c": "Ein Hund zählt die Sekunden. Er ist bei 4000.", "b": "Zwei Hunde warten vor demselben Geschäft"}, {"t": "Jemand macht ein Foto vom Essen", "e": "📸🍝", "a": "bounce", "c": "Die Nudeln posieren. Sie wollen berühmt werden.", "b": "Jemand steigt auf einen Sessel für das Essensfoto"}, {"t": "Jemand tanzt, obwohl keine Musik läuft", "e": "🕺🦆", "a": "wobble", "c": "Eine Ente tanzt mit. Sie hat keinen Rhythmus, aber viel Gefühl.", "b": "Zwei Menschen tanzen zusammen ohne Musik"}, {"t": "Ein Kind zeigt ganz begeistert auf etwas", "e": "🧒✨", "a": "pulse", "c": "Ein Funkeln wird entdeckt. Es fühlt sich geehrt.", "b": "Ein Erwachsener zeigt genauso begeistert mit"}, {"t": "Jemand trägt ein Bandshirt", "e": "🎸👕", "a": "shake", "c": "Ein T-Shirt gibt ein Konzert. Nur der Kragen klatscht.", "b": "Zwei Leute mit Shirts von derselben Band"}, {"t": "Ein Pärchen macht ein Selfie", "e": "🤳💕", "a": "bounce", "c": "Ein Handy macht ein Selfie von sich selbst. Es ist zufrieden.", "b": "Ein Pärchen macht ein Selfie mit Hund"}, {"t": "Jemand liest in der Öffentlichkeit ein Buch", "e": "📖🐛", "a": "float", "c": "Ein Bücherwurm liest mit. Er ist schon bei Seite 300.", "b": "Jemand lacht laut beim Lesen"}, {"t": "Jemand isst ein Eis", "e": "🍦🐧", "a": "wobble", "c": "Ein Pinguin hält ein Eis. Ihm ist es nicht kalt genug.", "b": "Jemand isst ein Eis mit drei oder mehr Kugeln"}, {"t": "Jemand trägt etwas in Neonfarben", "e": "🟢🦄", "a": "spin", "c": "Ein Einhorn in Neongrün. Man sieht es sogar im Dunkeln.", "b": "Eine Person komplett in Neonfarben"}, {"t": "Eine Gruppe lacht laut zusammen", "e": "😂🎈", "a": "bounce", "c": "Ein Luftballon lacht so sehr, dass er fast platzt.", "b": "Jemand lacht so, dass er sich festhalten muss"}, {"t": "Jemand trägt einen Hut", "e": "🎩🐇", "a": "float", "c": "Ein Hase kommt aus dem Hut. Er wollte eigentlich nur schlafen.", "b": "Ein Hut mit Feder, Blume oder Anstecker"}, {"t": "Jemand fährt mit dem Rad und klingelt", "e": "🚲🔔", "a": "slide", "c": "Eine Glocke fährt Fahrrad. Sie klingelt bei jeder Kurve.", "b": "Ein Fahrrad mit Korb voller Blumen oder Einkäufe"}, {"t": "Ein Hund mit Halstuch oder Pullover", "e": "🐕🧣", "a": "wobble", "c": "Ein Hund im Schal. Er ist der Star der Straße.", "b": "Ein Hund mit Schuhen"}, {"t": "Jemand trinkt Kaffee im Gehen", "e": "☕🚶", "a": "slide", "c": "Ein Kaffee geht spazieren. Er ist sehr wach.", "b": "Jemand balanciert zwei Kaffees und ein Gebäck"}, {"t": "Jemand singt leise vor sich hin", "e": "🎵🐦", "a": "float", "c": "Ein Vogel singt die zweite Stimme.", "b": "Jemand singt laut und ohne Kopfhörer im Freien"}, {"t": "Ein Straßenkünstler oder eine Straßenmusikerin", "e": "🎻🐻", "a": "pulse", "c": "Ein Bär spielt Geige. Das Publikum ist begeistert.", "b": "Jemand bleibt stehen und gibt Geld"}, {"t": "Jemand trägt Kopfhörer und nickt im Takt", "e": "🎧🐢", "a": "bounce", "c": "Eine Schildkröte hört Techno. Sie ist trotzdem langsam.", "b": "Jemand singt mit Kopfhörern laut mit"}, {"t": "Jemand trägt ein Outfit in nur einer Farbe", "e": "🟣🍇", "a": "spin", "c": "Eine Traube im passenden Outfit. Sehr stilsicher.", "b": "Zwei Leute, die farblich zusammenpassen"}, {"t": "Jemand trägt Blumen", "e": "💐🐝", "a": "float", "c": "Eine Biene fliegt hinterher. Sie hat sich verliebt.", "b": "Jemand bekommt die Blumen überreicht"}, {"t": "Ein Baby schaut dich direkt an", "e": "👶👀", "a": "pulse", "c": "Ein Baby macht große Augen. Es hat dich durchschaut.", "b": "Das Baby lacht dich an"}, {"t": "Jemand spielt draußen mit einem Ball", "e": "⚽🐶", "a": "bounce", "c": "Ein Hund hat den Ball. Er gibt ihn nie wieder her.", "b": "Ein Hund spielt mit"}, {"t": "Jemand macht ein Nickerchen", "e": "😴☁️", "a": "float", "c": "Eine Wolke schläft mit. Sie schnarcht leise.", "b": "Jemand schläft mit offenem Mund"}, {"t": "Jemand trägt bunte Socken", "e": "🧦🌈", "a": "wobble", "c": "Zwei Socken suchen ihren Partner. Sie sind optimistisch.", "b": "Jemand trägt zwei verschiedene Socken"}, {"t": "Jemand trägt eine Pflanze", "e": "🪴🚶", "a": "slide", "c": "Eine Pflanze geht spazieren. Endlich frische Luft.", "b": "Jemand fährt mit Pflanze auf dem Fahrrad"}, {"t": "Jemand fotografiert ein Gebäude", "e": "🏛️📷", "a": "pulse", "c": "Ein Haus posiert. Es hat seine beste Seite gezeigt.", "b": "Jemand liegt am Boden für das perfekte Foto"}, {"t": "Zwei Menschen umarmen sich", "e": "🤗🐻", "a": "bounce", "c": "Zwei Bären umarmen sich. Es dauert sehr lange.", "b": "Eine Gruppenumarmung"}, {"t": "Ein Vogel stiehlt Essen", "e": "🐦🥨", "a": "shake", "c": "Ein Spatz hat eine Brezel. Sie ist größer als er.", "b": "Jemand versucht, das Essen zu verteidigen"}, {"t": "Jemand trägt eine Schürze oder Kochmütze", "e": "👩‍🍳🥞", "a": "spin", "c": "Ein Palatschinken fliegt durch die Luft. Gelandet!", "b": "Jemand kocht oder grillt draußen"}, {"t": "Jemand liest eine Speisekarte sehr lange", "e": "📜🐌", "a": "slide", "c": "Eine Schnecke liest die Karte. Sie nimmt dann doch das Übliche.", "b": "Jemand fragt die Bedienung nach einer Empfehlung"}, {"t": "Ein Haustier schaut aus dem Fenster", "e": "🐈🪟", "a": "pulse", "c": "Eine Katze überwacht die Straße. Alles unter Kontrolle.", "b": "Zwei Haustiere in einem Fenster"}, {"t": "Jemand trägt ein Fußball- oder Sporttrikot", "e": "👕⚽", "a": "bounce", "c": "Ein Trikot schießt ein Tor. Ganz allein.", "b": "Eine ganze Gruppe in Trikots"}, {"t": "Jemand trägt einen Rucksack mit Anstecker oder Anhänger", "e": "🎒🦖", "a": "wobble", "c": "Ein kleiner Dino reist im Rucksack. Er sieht die Welt.", "b": "Ein Rucksack mit mehr als 5 Anhängern"}, {"t": "Jemand winkt jemandem zu", "e": "👋🐙", "a": "wobble", "c": "Ein Oktopus winkt. Mit allen acht Armen.", "b": "Jemand winkt dir zu"}, {"t": "Jemand isst ein Kipferl, Croissant oder Brezel im Gehen", "e": "🥐🐿️", "a": "slide", "c": "Ein Eichhörnchen hat ein Kipferl. Es teilt nicht.", "b": "Jemand teilt sein Gebäck"}, {"t": "Jemand trägt Gummistiefel", "e": "🥾🐸", "a": "bounce", "c": "Ein Frosch springt durch eine Lacke. Platsch!", "b": "Jemand springt absichtlich in eine Lacke"}, {"t": "Ein Auto oder Fahrrad in einer lustigen Farbe", "e": "🚗🌸", "a": "slide", "c": "Ein rosa Auto. Es fühlt sich wunderschön.", "b": "Ein Fahrzeug mit Aufklebern übersät"}, {"t": "Jemand macht Dehnübungen im Freien", "e": "🧘🐱", "a": "float", "c": "Eine Katze macht Yoga. Sie kann das schon ihr ganzes Leben.", "b": "Jemand macht einen Handstand oder ein Rad"}, {"t": "Jemand trägt einen großen Blumenstrauß oder Luftballon", "e": "🎈🎉", "a": "float", "c": "Ein Luftballon will davonfliegen. Er wird gut festgehalten.", "b": "Jemand mit mehr als drei Luftballons"}, {"t": "Zwei Menschen tragen fast das gleiche Outfit", "e": "👯👖", "a": "shake", "c": "Zwei Jeans treffen sich. Peinlich!", "b": "Die beiden kennen sich nicht"}];
 var ADVB=["Ein Adventkranz mit schon zwei brennenden Kerzen", "Eine Lichterkette, die blinkt", "Jemand trägt mehr als ein Geschenk", "Ein Christbaum mit Lametta", "Eine Person mit Glitzer im Gesicht", "Ein Krampus", "Jemand trinkt zwei Becher gleichzeitig", "Ein Tier in der Krippe, das nicht hineingehört", "Jemand teilt seine Maroni", "Ein Stand mit Kitsch, den niemand braucht", "Ein Haustier mit Weihnachtsmütze", "Mehrere Leute singen zusammen", "Ein Lichterbogen in einer anderen Farbe als Gelb", "Zwei Leute im Weihnachtspullover", "Jemand trägt Sackerl in beiden Händen und eines unter dem Arm", "Ein Schneemann mit Karottennase", "Ein Rentier mit roter Nase", "Rot und grün an derselben Person", "Mehr als drei Kerzen oder Laternen auf einmal", "Jemand trägt einen Christbaum allein", "Ein ganzes Haus voller Lichter", "Ein Geschenk, das größer ist als die Person", "Jemand rennt mit Einkäufen", "Jemand wünscht dir Frohe Weihnachten"];
+/* ---------- Frühlings-Pass ---------- */
+var PSF=["Das erste Eis der Saison", "Im Schanigarten sitzen", "Barfuß über eine Wiese gehen", "Kirschblüten oder Magnolien sehen", "Bärlauch pflücken oder kaufen", "Einen Sonnenaufgang ansehen", "Jemandem Blumen mitbringen", "Ein Osterei finden oder färben", "Ein Lamm, Kitz oder Fohlen sehen", "Einen Storch oder eine Schwalbe sehen", "Mit dem Rad fahren statt mit Öffis oder Auto", "Etwas ausmisten und verschenken", "Etwas einpflanzen oder säen", "Ein Foto von einem blühenden Baum machen", "Draußen frühstücken", "Einen Spaziergang im Regen machen", "Am Morgen dem Vogelkonzert zuhören", "Den ersten Spritzer im Freien trinken", "👥 Zu zweit: eine Radtour oder ein langer Spaziergang", "👥 Zu zweit: gemeinsam kochen", "👥 Zu zweit: auf einen Flohmarkt gehen", "👥 Zu dritt: ein Picknick", "👥 Zu dritt: ein Spiel im Freien, zum Beispiel Federball oder Wikingerschach", "👥 Zu dritt: einen neuen Ort in der Umgebung entdecken", "👥 Zu viert: ein Foto in Frühlingsfarben"];
+var PSM="🌸pass:",PS={mark:"",code:"",f:{},mem:[],last:0,err:"",open:false,busy:false,sd:"",wk:3};
+function psReset(){PS.mark="";PS.code="";PS.f={};PS.mem=[];PS.last=0;PS.err="";PS.open=false;if(me)me.ps=null}
+function psParse(c){var m=/^f-(\d{4})(\d{2})(\d{2})-([1-3])-[a-z0-9]{4}$/.exec(c||"");if(!m)return null;
+var st=new Date(+m[1],+m[2]-1,+m[3]).getTime(),en=new Date(+m[1],+m[2]-1,+m[3]+7*(+m[4])).getTime();
+return{code:c,start:st,end:en,wk:+m[4],goal:[0,12,16,20][+m[4]],each:+m[4]===1?2:3}}
+function psPhase(i){var n=Date.now();return n<i.start?"vor":n<i.end?"los":"aus"}
+function psMe(){return PS.mem.some(function(m){return m.id===me.team.id})}
+function psCounts(){var c={};for(var k in PS.f){var by=PS.f[k].by;c[by]=(c[by]||0)+1}return c}
+function psState(i){var cnt=psCounts(),done=Object.keys(PS.f).length,ppl=PS.mem.map(function(m){return{id:m.id,n:m.n,c:cnt[m.id]||0}});
+var okAll=ppl.length>0&&ppl.every(function(x){return x.c>=i.each});return{done:done,ppl:ppl,win:done>=i.goal&&okAll}}
+function psPull(){if(!me||!me.team||!API)return Promise.resolve();
+if(!PS.mark){if(PS.code){PS.code="";PS.f={};PS.mem=[];me.ps=null;save();renderPass()}return Promise.resolve()}
+var c=PS.mark;
+return api("/state?team="+encodeURIComponent(c)).then(function(j){if(PS.mark!==c)return;
+PS.code=c;PS.f={};(j.tasks||[]).forEach(function(t){var m=/^feld-(\d{1,2})$/.exec(t.t||"");if(m&&+m[1]<PSF.length&&!PS.f[+m[1]])PS.f[+m[1]]={k:t.k,by:t.by,bn:t.bn}});
+PS.mem=(j.members||[]).map(function(m){return{id:m.id,n:m.n}});PS.last=Date.now();PS.err="";
+var i=psParse(c);if(i){var st=psState(i);if(st.win&&me.psWin!==c&&psMe()){me.psWin=c;setTimeout(function(){bingo("Geschafft!","Das Spritzerglas ist voll: Zeit fürs Treffen! 🥂",2)},300)}}
+me.ps={code:c,f:PS.f,mem:PS.mem,last:PS.last};save()
+}).catch(function(){PS.err="Keine Verbindung. Es gilt der zuletzt geladene Stand."}).then(function(){renderPass()})}
+function psNextMon(){var d=new Date();d.setHours(0,0,0,0);var y=d.getFullYear(),m=d.getMonth();
+if(m>=9)y++;if(m>=9||d<new Date(y,2,20))d=new Date(y,2,20);
+var add=(8-d.getDay())%7;d.setDate(d.getDate()+add);if(d<=new Date())d.setDate(d.getDate()+7);return d}
+function renderPass(){var box=$("pass");if(!box)return;renderNav();
+if(!me||!me.team||!API||TM.adding){box.innerHTML="";return}
+if(!PS.code&&me.ps&&me.ps.code&&me.ps.code===PS.mark){PS.code=me.ps.code;PS.f=me.ps.f||{};PS.mem=me.ps.mem||[];PS.last=me.ps.last||0}
+var i=PS.code?psParse(PS.code):null,tn=esc(TM.tn||me.team.code),h;
+if(!i||(psPhase(i)==="aus"&&me.psSeen===i.code)){
+if(!PS.open){box.innerHTML='<button id="psOpen" data-ps="open">🌸 Frühlings-Pass starten</button>';return}
+if(!PS.sd){var d=psNextMon();PS.sd=dstr(d)}
+h='<div class="tripBox"><h2>🌸 Frühlings-Pass</h2><p class="tripSub">Für das ganze Team „'+tn+'“: Ihr sammelt gemeinsam Frühlings-Felder. Ist das Spritzerglas voll, trefft ihr euch auf ein Getränk. 🥂</p>';
+h+='<label for="psSD">Start (Tag)</label><input type="date" id="psSD" value="'+esc(PS.sd)+'">';
+h+='<label>Dauer</label><div class="psWeeks">'+[1,2,3].map(function(w){return '<button data-psw="'+w+'" aria-pressed="'+(PS.wk===w)+'">'+w+(w===1?' Woche':' Wochen')+'</button>'}).join("")+'</div>';
+h+='<p class="note">Ziel: '+[0,12,16,20][PS.wk]+' von 25 Feldern, und jede Person, die mitmacht, schafft mindestens '+(PS.wk===1?2:3)+' davon.</p>';
+h+='<div class="btns"><button class="primary" data-ps="create"'+(PS.busy?' disabled':'')+'>Pass starten</button><button data-ps="close">Abbrechen</button></div>';
+box.innerHTML=h+'</div>';return}
+var ph=psPhase(i),st=psState(i),inP=psMe(),pct=Math.min(100,Math.round(st.done/i.goal*100));
+var endD=new Date(i.end-1);
+h='<div class="tripBox"><h2>🌸 Frühlings-Pass</h2><p class="tripSub">Team „'+tn+'“ · '+esc(tDay(i.start))+' bis '+esc(tDay(endD.getTime()))+' · '+(ph==="vor"?"startet bald":ph==="los"?"läuft":"vorbei")+'</p>';
+if(st.win)h+='<p class="psWin">🥂 Geschafft! Das Spritzerglas ist voll.<br>Zeit fürs Treffen!</p>';
+else if(ph==="aus")h+='<p class="tripWin">Diesmal hat es nicht ganz gereicht. Beim nächsten Mal!</p>';
+h+='<div class="psTop"><div class="psGlass" aria-hidden="true"><i style="height:'+pct+'%"></i></div><div class="psGoal"><b>'+st.done+' / '+i.goal+'</b> Felder<br><small>Jede Person braucht mindestens '+i.each+'.</small></div></div>';
+if(st.ppl.length)h+='<div class="psPeople">'+st.ppl.map(function(x){var ok=x.c>=i.each;return '<span'+(ok?' class="ok"':'')+'>'+(ok?'✓ ':'🔒 ')+esc(x.n)+(x.id===me.team.id?' (du)':'')+': '+x.c+'</span>'}).join("")+'</div>';
+else h+='<p class="note">Noch niemand macht mit.</p>';
+if(!inP&&ph!=="aus")h+='<div class="btns" style="grid-template-columns:1fr"><button class="primary" data-ps="join"'+(PS.busy?' disabled':'')+'>Ich mache mit</button></div>';
+if(ph==="vor")h+='<p class="note">Abhaken geht ab '+esc(tDay(i.start))+'. Jede Person, die mitmacht, muss mindestens '+i.each+' Felder schaffen. Wer nicht mitmacht, zählt nicht.</p>';
+var row=function(t,n){var f=PS.f[n],mine=f&&f.by===me.team.id;
+var r='<li'+(f?' class="done"':'')+'><span>'+(f?'✓ ':'')+esc(t)+(f?'<small>von '+(mine?'dir':esc(f.bn||"?"))+'</small>':'')+'</span>';
+if(ph==="los"&&inP){if(!f)r+='<button class="primary" data-psf="'+n+'"'+(PS.busy?' disabled':'')+'>Geschafft</button>';else if(mine)r+='<button data-psu="'+n+'"'+(PS.busy?' disabled':'')+'>Zurück</button>'}
+return r+'</li>'};
+h+='<h3>Allein oder mit wem du willst</h3><ul class="psList">'+PSF.slice(0,18).map(function(t,n){return row(t,n)}).join("")+'</ul>';
+h+='<h3>Gemeinsam</h3><ul class="psList">'+PSF.slice(18).map(function(t,n){return row(t,n+18)}).join("")+'</ul>';
+var lt=PS.last?new Date(PS.last):null;
+h+='<p class="note">'+(PS.err?esc(PS.err)+' ':lt?'Aktualisiert um '+hm(lt)+' Uhr. ':'')+'Ein Feld zählt einmal fürs ganze Team.</p>';
+h+='<div class="btns"><button data-ps="ref">Aktualisieren</button>'+(ph==="aus"?'<button class="primary" data-ps="seen">Schließen</button>':'<button data-ps="share">Team erinnern</button>')+'</div>';
+box.innerHTML=h+'</div>'}
+function psJoin(){var c=PS.code||PS.mark;if(!c)return Promise.resolve();PS.busy=true;renderPass();
+return api("/sync",{team:c,id:me.team.id,n:me.team.name,join:true,replace:true,bk:"1",d:"",dp:0,w:"",wp:0,lk:"",lp:0}).then(function(){toast("Du machst mit!");return psPull()}).catch(function(){toast("Hat nicht geklappt. Bitte nochmal versuchen.")}).then(function(){PS.busy=false;renderPass()})}
+function psCreate(){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec($("psSD")?$("psSD").value:PS.sd);if(!m){toast("Bitte einen Starttag wählen");return}
+var sd=new Date(+m[1],+m[2]-1,+m[3]),t0=new Date();t0.setHours(0,0,0,0);if(sd<t0){toast("Der Start liegt in der Vergangenheit");return}
+if(sd-t0>130*864e5){toast("Der Start ist zu weit weg (höchstens 4 Monate)");return}
+var code="f-"+m[1]+m[2]+m[3]+"-"+PS.wk+"-"+rid().slice(0,4);PS.busy=true;renderPass();
+api("/task",{team:me.team.code,id:me.team.id,n:me.team.name,text:PSM+code}).then(function(){PS.mark=code;PS.open=false;me.psSeen="";return psJoin()}).then(function(){toast("Frühlings-Pass gestartet!");return pull()}).catch(function(){toast("Hat nicht geklappt. Bitte nochmal versuchen.")}).then(function(){PS.busy=false;renderPass()})}
+function psTick(n){var c=PS.code;PS.busy=true;renderPass();
+api("/task",{team:c,id:me.team.id,n:me.team.name,text:"feld-"+n}).then(function(){toast("Super! Ein Feld mehr fürs Team");return psPull()}).catch(function(e){toast(e.message==="dup"?"Das Feld hat schon jemand geschafft":"Hat nicht geklappt. Bitte nochmal versuchen.");return psPull()}).then(function(){PS.busy=false;renderPass()})}
+function psUntick(n){var f=PS.f[n];if(!f)return;PS.busy=true;renderPass();
+api("/deltask",{team:PS.code,id:me.team.id,k:f.k}).then(function(){toast("Zurückgenommen");return psPull()}).catch(function(){toast("Hat nicht geklappt")}).then(function(){PS.busy=false;renderPass()})}
+function psShare(){var i=psParse(PS.code),st=psState(i),t="🌸 Frühlings-Pass: "+st.done+" von "+i.goal+" Feldern geschafft! "+(st.win?"Das Spritzerglas ist voll, wann treffen wir uns? 🥂":"Noch "+Math.max(0,i.goal-st.done)+" Felder bis zum Treffen. Macht mit in Friends Bingo!");
+if(navigator.share)navigator.share({title:"Frühlings-Pass",text:t}).catch(function(){});else tripCopy(t)}
+$("pass").addEventListener("change",function(e){if(e.target.id==="psSD")PS.sd=e.target.value});
+$("pass").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-ps],[data-psw],[data-psf],[data-psu]"):null;if(!b||b.disabled)return;
+if(b.hasAttribute("data-psw")){var sd=$("psSD");if(sd)PS.sd=sd.value;PS.wk=+b.getAttribute("data-psw");renderPass();return}
+if(b.hasAttribute("data-psf")){psTick(+b.getAttribute("data-psf"));return}
+if(b.hasAttribute("data-psu")){psUntick(+b.getAttribute("data-psu"));return}
+var a=b.getAttribute("data-ps");
+if(a==="open"){PS.open=true;PS.sd="";renderPass()}
+else if(a==="close"){PS.open=false;renderPass()}
+else if(a==="create")psCreate();
+else if(a==="join")psJoin();
+else if(a==="ref")psPull();
+else if(a==="share")psShare();
+else if(a==="seen"){me.psSeen=PS.code;save();renderPass()}});
 /* ---------- Ausflug-Bingo ---------- */
-var ACTS={wan:{n:"Wandern",e:"🥾"},sta:{n:"Stadtausflug",e:"🏙️"},see:{n:"See & Strand",e:"🏖️"},ski:{n:"Skifahren & Rodeln",e:"⛷️",ns:1},fes:{n:"Festival",e:"🎪"},wal:{n:"Waldbingo",e:"🌲"},unt:{n:"Unterwegs",e:"🚗",v:1},kin:{n:"Kinder-Bingo",e:"🧒",v:1},hau:{n:"Hausparty",e:"🎉"},koe:{n:"Köln",e:"⛪"},ins:{n:"Holländische Insel",e:"🏝️"}};
+var ACTS={wan:{n:"Wandern",e:"🥾"},sta:{n:"Stadtausflug",e:"🏙️"},see:{n:"See & Strand",e:"🏖️"},ski:{n:"Skifahren & Rodeln",e:"⛷️",ns:1},fes:{n:"Festival",e:"🎪"},wal:{n:"Waldbingo",e:"🌲"},unt:{n:"Unterwegs",e:"🚗",v:1},kin:{n:"Kinder-Bingo",e:"🧒",v:1},hau:{n:"Hausparty",e:"🎉"},koe:{n:"Köln",e:"⛪"},ins:{n:"Holländische Insel",e:"🏝️"},dat:{n:"Date-Bingo",e:"💕",solo:1},red:{n:"Red-Flag-Bingo",e:"🚩",solo:1,ns:1}};
+var ACTG=[["🏞️ Unterwegs",["wan","sta","see","ski","wal","unt","koe","ins"]],["🎉 Feiern",["hau","fes"]],["💕 Zu zweit",["dat","red"]],["🧒 Kinder",["kin"]]];
 var OLDACT={wandern:"wan",stadt:"sta",see:"see",ski:"ski"};
 var SEAS={wi:"Winter",fr:"Frühling",so:"Sommer",he:"Herbst"};
-var TRIPT={"hau": {"a": ["Jemand steht die ganze Zeit in der Küche", "Jemand fragt nach dem WLAN-Passwort", "Jemand übernimmt einfach die Musik", "Ein Lied, bei dem alle mitsingen", "Jemand tanzt ganz allein", "Die Chips-Schüssel ist leer", "Jemand kommt richtig spät", "Jemand bringt eine Person mit, die keiner kennt", "Jemand sucht den Flaschenöffner", "Ein Gruppenfoto wird gemacht", "Ein Haustier mitten in der Party", "Jemand sitzt am Boden, obwohl Sessel frei sind", "Jemand erzählt eine Geschichte zum zweiten Mal", "Ein Glas, das keinem gehört", "Ein Schuhberg im Vorzimmer", "Jemand sagt „Ich geh gleich“ und bleibt noch lange", "Jemand hält eine kleine Rede", "Jemand schläft auf dem Sofa ein", "Jemand isst direkt aus dem Topf", "Eine Schlange vor dem Klo"], "wi": ["Glühwein oder Punsch", "Jemand trägt einen Weihnachtspullover", "Nasse Schuhe im Vorzimmer", "Jemand wärmt sich die Hände an der Tasse", "Überall brennen Kerzen", "Jemand in Kuschelsocken", "Ein Berg Jacken auf dem Bett"], "fr": ["Jemand macht das Fenster für frische Luft auf", "Frühlingsblumen auf dem Tisch", "Jemand plant schon den Sommerurlaub", "Jemand niest wegen Heuschnupfen", "Die Party zieht auf den Balkon", "Ostereier oder Osterdeko"], "so": ["Party auf Balkon oder Terrasse", "Jemand grillt", "Gelsen stören", "Ein Ventilator läuft", "Wassermelone", "Jemand in Flip-Flops", "Die Eiswürfel gehen aus"], "he": ["Ein Kürbis als Deko", "Jemand ist verkleidet", "Sturm oder Most im Glas", "Regenschirme im Vorzimmer", "Maroni oder Kastanien", "Jemand in einem dicken Pulli"]}, "koe": {"a": ["Der Kölner Dom", "Jemand fotografiert den Dom", "Ein Kölsch im schmalen Glas (Stange)", "Ein Köbes, also ein Kellner mit blauer Schürze", "Ein Bierdeckel liegt auf dem Glas: genug Kölsch", "Der Köbes bringt ungefragt ein neues Kölsch", "Die Hohenzollernbrücke mit den Liebesschlössern", "Ein Schiff auf dem Rhein", "Jemand spricht Kölsch (Dialekt)", "Die Kranhäuser am Rheinauhafen", "„Halve Hahn“ auf der Speisekarte", "Ein FC-Köln-Schal oder Geißbock", "Kölnisch Wasser oder das 4711-Haus", "Straßenmusik vor dem Dom", "Ein Büdchen (Kiosk)", "Die Seilbahn über den Rhein", "Jemand sagt „Alaaf“", "Tünnes und Schäl als Figur oder Bild", "Ein Zug fährt über die Hohenzollernbrücke", "Eine Taube am Domplatz"], "wi": ["Ein Weihnachtsmarkt", "Glühwein in einer Weihnachtsmarkt-Tasse", "Reibekuchen", "Eine Eislaufbahn", "Karnevalsdeko im Schaufenster", "Jemand im Karnevalskostüm"], "fr": ["Leute sitzen wieder draußen im Café", "Jemand sonnt sich am Rheinufer", "Radfahrer am Rhein", "Blühende Bäume", "Jemand mit einem Eis in der Hand", "Hochwasser oder viel Wasser im Rhein"], "so": ["Leute sitzen auf den Rheintreppen", "Ein voller Biergarten", "Ein Ausflugsschiff voller Leute", "Jemand mit Sonnenbrand", "Eine Regenbogenfahne", "Leute picknicken auf einer Wiese am Rhein"], "he": ["Jemand im Kostüm (ab 11.11.)", "Nebel über dem Rhein", "Buntes Laub am Rheinufer", "Jemand mit Regenschirm", "Ein Stand mit Reibekuchen", "Der Dom im Nebel oder Regen"]}, "ins": {"a": ["Die Fähre zur Insel", "Ein Leuchtturm", "Ein Fahrradverleih", "Jemand radelt gegen den Wind", "Ein Schaf hinter dem Deich", "Dünen mit hohem Gras", "Eine Möwe schaut auf euer Essen", "Kibbeling oder ein Fischbrötchen", "Poffertjes oder Pannenkoeken", "Ein Strandcafé (Strandpaviljoen)", "Ein Austernfischer: schwarz-weißer Vogel mit orangem Schnabel", "Jemand sagt „Dank je wel“", "Ein Bunker in den Dünen", "Eine Muschel am Strand", "Treibholz am Strand", "Jemand hat Sand im Schuh", "Eine holländische Fahne", "Ein Seehund oder eine Robbe", "Ein Hagelslag-Frühstück (Schokostreusel aufs Brot)", "Ein Fahrrad-Stau am Radweg"], "wi": ["Ein fast leerer Strand", "Jemand stemmt sich gegen den Sturm", "Heiße Schokolade (Chocomel)", "Erbsensuppe (Erwtensoep)", "Raureif auf den Dünen", "Viele Gänse auf einem Feld"], "fr": ["Lämmer auf der Wiese", "Ein Kiebitz", "Tulpen", "Leute am Strand mit dicker Jacke", "Ein Hase in den Dünen", "Jemand fährt mit dem Rad durch einen Schauer"], "so": ["Jemand geht ins kalte Meer", "Ein Drache am Strand", "Eine Sandburg", "Eine Wattwanderung", "Quallen am Strand", "Ein Sonnenuntergang am Meer", "Jemand mit Sonnenbrand"], "he": ["Hohe Wellen im Herbststurm", "Große Schwärme von Zugvögeln", "Pilze im Dünenwald", "Nebel über dem Watt", "Das Licht vom Leuchtturm in der Dämmerung", "Jemand in Regenjacke und Gummistiefeln"]},"wan": {"a": ["Ein Gipfelkreuz", "Jemand macht ein Gipfelfoto mit ausgestreckten Armen", "Jemand beschwert sich über die Gehzeit auf dem Wegweiser", "Ein Hund, der schneller oben ist als alle anderen", "Jemand fragt „Wie weit ist es noch?“", "Jemand packt eine Jause oder Wurstsemmel aus", "Eine Hütte mit Fahne", "Jemand grüßt mit „Servus“ oder „Griaß di“", "Ein Bankerl mit Aussicht", "Jemand trägt Wanderstöcke, benutzt sie aber nicht", "Ein Kind in einer Rückentrage", "Eine Seilbahn oder ein Lift", "Jemand bindet sich die Schuhe neu", "Ein Vogel kreist über euch", "Ein Marterl oder eine kleine Kapelle am Weg", "Jemand rutscht aus und fängt sich wieder"], "wi": ["Ein Gipfelkreuz mit Schnee oder Raureif", "Eine Hütte mit Rauch aus dem Kamin", "Jemand trinkt Tee aus der Thermoskanne", "Eiszapfen", "Tierspuren im Schnee", "Jemand mit Schneeschuhen", "Jemand zieht eine Rodel hinter sich her", "Jemand wirft einen Schneeball", "Kaiserschmarrn oder Germknödel auf der Hütte", "Jemand hat rote Backen vor Kälte"], "fr": ["Krokusse oder Schneeglöckchen am Weg", "Schneereste neben einer grünen Wiese", "Ein Bach mit ganz viel Wasser", "Ein Schmetterling", "Jemand zieht unterwegs die Jacke aus", "Eine matschige Stelle, um die alle herumgehen", "Ein Kuckuck ruft", "Ein Lamm oder ein Kalb"], "so": ["Kühe auf der Alm", "Kuhglocken bimmeln", "Jemand kühlt sich in einem Bach ab", "Ein Murmeltier pfeift oder schaut aus dem Bau", "Jemand mit Sonnenhut", "Heidelbeeren oder Walderdbeeren am Weg", "Ein Gewitter am Horizont", "Jemand macht Pause im Schatten", "Buttermilch oder Almdudler auf der Hütte"], "he": ["Bunte Bäume oder goldene Lärchen", "Nebel im Tal, oben Sonne", "Pilze am Wegrand", "Jemand sammelt Kastanien oder Nüsse", "Geschmückte Kühe beim Almabtrieb", "Jemand trägt Haube, obwohl die Sonne scheint", "Der Wind zerzaust allen die Haare", "Kürbisse bei einem Bauernhof"]}, "sta": {"a": ["Ein Straßenmusiker oder eine Straßenmusikerin", "Touristen mit einem Stadtplan aus Papier", "Jemand fotografiert eine Taube", "Ein berühmtes Gebäude mit Baugerüst", "Ein Souvenirladen mit ganz seltsamen Souvenirs", "Ihr verlauft euch, wenigstens ein bisschen", "Eine Statue mit einer Taube auf dem Kopf", "Ein Café mit einer Schlange davor", "Jemand wirft eine Münze in einen Brunnen", "Ein Fiaker, eine Kutsche oder ein Sightseeing-Bus", "Jemand mit Selfie-Stick", "Jemand isst im Gehen", "Ein Graffiti, das euch gefällt", "Eine Reisegruppe folgt einem Schirm oder einer Fahne", "Jemand fragt nach dem Weg", "Jemand sitzt in einem Museum und ruht die Füße aus"], "wi": ["Ein Weihnachtsmarkt oder Punschstand", "Ein Eislaufplatz", "Ein Maronistand", "Jemand tippt mit Handschuhen am Handy", "Ein Schaufenster mit Weihnachtsdeko", "Jemand trägt Ohrenschützer", "Atemwolken in der kalten Luft", "Lichter, die schon am Nachmittag leuchten"], "fr": ["Jemand sitzt zum ersten Mal draußen im Café", "Ein blühender Baum", "Eine Schlange vor dem Eisgeschäft", "Jemand trägt die Sonnenbrille im Haar", "Tulpen in einem Park", "Ein Regenschauer, und alle flüchten unter ein Vordach"], "so": ["Jemand kühlt die Füße in einem Brunnen", "Eis mit einer Riesenportion", "Jemand sitzt im Schatten unter einem Baum", "Ein Straßenfest oder Open-Air", "Jemand fächelt sich Luft zu", "Kinder spielen in einem Wasserspiel"], "he": ["Laub auf dem Gehsteig", "Jemand mit Schal und Kaffee zum Mitnehmen", "Kürbisdeko vor einem Geschäft", "Ein Maronistand", "Ein Regenschirm, den der Wind umstülpt", "Jemand trinkt Sturm"]}, "see": {"a": ["Ein Schwan", "Jemand lässt Steine übers Wasser hüpfen", "Ein Boot oder Tretboot", "Ein langer Steg", "Ein Hund geht ins Wasser", "Jemand fotografiert das Wasser", "Jemand liest am Ufer", "Ein Segelboot", "Eine Möwe", "Jemand angelt", "Jemand sitzt am Steg und lässt die Beine baumeln", "Enten, die etwas zu fressen wollen"], "wi": ["Ein zugefrorener oder halb gefrorener See", "Jemand geht eisbaden", "Nebel über dem Wasser", "Eisschollen am Ufer", "Eine leere Liegewiese mit Schnee", "Jemand mit Thermoskanne am Ufer", "Eisstockschießen oder Eislaufen", "Spuren im Schnee am Ufer"], "fr": ["Jemand testet mit der Zehe das kalte Wasser", "Entenküken", "Erste Badegäste mit Jacke", "Ein Boot wird ins Wasser gelassen", "Ein blühender Baum am Ufer", "Jemand liegt mit Pulli in der Sonne"], "so": ["Jemand springt vom Steg", "Eine Luftmatratze in Tierform", "Jemand cremt sich ein", "Jemand hat einen Sonnenbrand", "Pommes oder Eis vom Kiosk", "Eine Sandburg", "Ein SUP-Board", "Ein Wasserball", "Jemand schläft auf dem Handtuch"], "he": ["Bunte Blätter auf dem Wasser", "Nebel am Morgen über dem See", "Leere Liegestühle", "Jemand geht trotzdem schwimmen", "Zugvögel ziehen vorbei", "Jemand lässt einen Drachen steigen"]}, "ski": {"a": ["Jemand fällt beim Lift hin", "Eine Skischulgruppe im Entenmarsch", "Ein Pistenbully", "Jemand tanzt beim Après-Ski", "Germknödel oder Kaiserschmarrn", "Jemand verliert einen Handschuh oder Stock", "Ein lustiger Helm mit Ohren oder Hörnern", "Ein Schlepplift", "Jemand liegt im Liegestuhl in der Sonne", "Ein Gipfelselfie", "Jemand fährt im Pflug", "Jemand macht einen Schneeengel", "Eine Schneekanone", "Jemand trinkt Jagatee oder Glühwein", "Ein Snowboarder sitzt mitten auf der Piste", "Jemand rodelt", "Schlagermusik aus einer Hütte", "Jemand hat Skibrillen-Bräune im Gesicht", "Jemand trägt die Ski falsch herum auf der Schulter", "Jemand stellt sich in der Liftschlange vor"], "fr": ["Jemand fährt im T-Shirt Ski", "Sulzschnee und Wasserlacken auf der Piste", "Grüne Wiesen neben der Piste", "Jemand sonnt sich mit Skischuhen auf der Terrasse"]}, "fes": {"a": ["Jemand sitzt auf den Schultern von jemand anderem", "Glitzer im Gesicht", "Eine Fahne oder ein Totem, damit die Freunde einen finden", "Jemand trägt das Shirt der Band, die gerade spielt", "Eine lange Schlange vor den Toiletten", "Jemand ruft „Wo seid ihr?“ ins Handy", "Konfetti oder Papierschlangen", "Jemand trägt Gummistiefel", "Ein Turm aus Bechern", "Jemand surft über die Menge", "Alle rufen „Zugabe!“", "Jemand trägt einen Blumenkranz", "Jemand tanzt ganz vorne wie verrückt", "Ein Zelt mit Fahne oder Lichterkette", "Jemand sammelt Pfandbecher", "Handylichter oder Feuerzeuge in der Luft", "Alle singen bei einem Lied mit", "Jemand trägt nachts eine Sonnenbrille", "Jemand schläft im Gras", "Eine Schlange beim Merch-Stand", "Jemand im Regenponcho", "Ein Foodtruck mit witzigem Namen", "Jemand hat ein Festivalbändchen von einem anderen Festival", "Jemand tanzt mit einer Fahne"], "so": ["Jemand hat einen Sonnenbrand", "Eine Wasserdusche oder ein Sprinkler", "Staub oder Gatsch an den Schuhen", "Jemand liegt im Schatten unter einem Pavillon"]}, "wal": {"a": ["Eine Buche (glatte, graue Rinde)", "Eine Fichte (kurze, spitze Nadeln, Zapfen hängen nach unten)", "Eine Birke (weiße Rinde mit schwarzen Flecken)", "Ein Eichenblatt (Rand ist rund gewellt)", "Moos auf einem Stein oder Baumstamm", "Ein Farn", "Ein Ameisenhaufen", "Ein Specht klopft (zuhören!)", "Ein Loch von einem Specht im Baum", "Ein Eichhörnchen", "Ein Zapfen am Boden", "Ein Baumpilz am Stamm (wie ein kleines Regal)", "Ein umgefallener Baum", "Ein Hochstand für Jäger", "Efeu, der einen Baum hinaufklettert", "Eine Amsel (schwarz mit gelbem Schnabel)", "Ein Rotkehlchen (orange Brust)", "Ein Eichelhäher (blaue Federn am Flügel)", "Spuren von Reh oder Wildschwein", "Aufgewühlte Erde von Wildschweinen", "Ein Baum mit Herz oder Buchstaben in der Rinde", "Ein Bach oder eine Quelle im Wald", "Eine Kiefer (lange Nadeln, immer zu zweit)", "Flechten auf einem Ast"], "wi": ["Tierspuren im Schnee", "Ein Vogelhäuschen", "Eiszapfen an einem Ast", "Ein Futterplatz für Rehe", "Eine Tanne mit Schnee (Nadeln weich, Zapfen stehen nach oben)"], "fr": ["Bärlauch (riecht nach Knoblauch)", "Buschwindröschen (kleine weiße Blumen am Waldboden)", "Ein Vogelnest", "Junge, hellgrüne Blätter", "Ein Kuckuck ruft", "Eine Kröte oder ein Frosch"], "so": ["Heidelbeersträucher", "Walderdbeeren", "Ein Hirschkäfer oder ein anderer großer Käfer", "Eine Libelle", "Eine Brennnessel", "Ein Schmetterling im Wald"], "he": ["Ein Fliegenpilz (rot mit weißen Punkten)", "Eicheln", "Bucheckern (kleine dreieckige Nüsse)", "Ein Ahornsamen (Propeller)", "Bunte Blätter am Waldboden", "Eine Lärche mit goldenen Nadeln"]}, "unts": {"a": ["Jemand fragt „Sind wir bald da?“", "Ein Foto, auf dem alle drauf sind", "Ein Schild mit lustigem Text", "Jemand verfährt oder verläuft sich", "Ein Auto mit Kennzeichen aus einem anderen Land", "Jemand parkt sehr schief", "Ein umgefallener E-Scooter", "Ein Fahrradbote mit großem Rucksack", "Ein Café mit lustigem Namen", "Eine Baustelle mit einem Kran", "Jemand hupt", "Ein Hund in einem Geschäft", "Ein Haus mit vielen Balkonpflanzen", "Jemand rennt zur Straßenbahn oder zum Bus", "Ein Lokal mit Schanigarten", "Ein Würstelstand"], "wi": ["Ein Schneepflug oder Streufahrzeug", "Ein eingeschneites Auto", "Jemand rutscht auf dem Gehsteig"], "fr": ["Ein Balkon voller Blumen", "Jemand putzt Fenster", "Jemand radelt zum ersten Mal ohne Jacke"], "so": ["Ein Eiswagen oder Eisgeschäft", "Jemand mit Badetasche", "Ein offenes Cabrio"], "he": ["Ein Kürbis vor einer Haustür", "Jemand kehrt Laub", "Ein Sturm-Schild bei einem Heurigen oder Lokal"]}, "untl": {"a": ["Jemand fragt „Sind wir bald da?“", "Ein Foto, auf dem alle drauf sind", "Ein Schild mit lustigem Text", "Jemand verfährt oder verläuft sich", "Ein Traktor auf der Straße", "Ein Hofladen oder Selbstbedienungs-Kasterl", "Ein Maibaum", "Ein Wirtshaus mit Gastgarten", "Ein Kirchturm mit Zwiebelhaube", "Ein Wegkreuz oder Marterl", "Ein Ortsschild mit lustigem Namen", "Heuballen auf einem Feld", "Ein Windrad", "Gartenzwerge in einem Vorgarten", "Ein Plakat für ein Feuerwehrfest", "Ein Hund liegt mitten in der Einfahrt", "Jemand winkt euch vom Feld oder Garten zu", "Kühe, Schafe oder Pferde auf der Weide"], "wi": ["Ein Schneepflug", "Rauch aus vielen Kaminen", "Ein Traktor mit Schneeschaufel"], "fr": ["Ein gelbes Rapsfeld", "Ein Storch", "Jemand arbeitet im Gemüsegarten"], "so": ["Ein Freibad", "Ein Mähdrescher", "Jemand verkauft Erdbeeren oder Kirschen am Straßenrand"], "he": ["Ein Kürbisstand", "Ein Heuriger mit Buschen", "Weinlese oder Apfelernte"]}, "kins": {"a": ["Ein rotes Auto", "Ein gelbes Auto", "Ein Bus", "Eine Straßenbahn", "Ein Polizeiauto", "Ein Feuerwehrauto", "Ein Müllauto", "Ein Kran", "Ein Bagger", "Eine Ampel wird grün", "Ein Zebrastreifen", "Eine Taube", "Ein Hund an der Leine", "Eine Katze im Fenster", "Ein Fahrrad mit Kindersitz", "Ein Kinderwagen", "Jemand mit Luftballon", "Ein Spielplatz", "Eine Uhr an einem Haus", "Ein Brunnen", "Eine Statue", "Ein Flugzeug am Himmel", "Ein Eisgeschäft", "Ein Hund, der bellt"], "wi": ["Ein Schneemann", "Ein Christbaum", "Jemand mit Bommelhaube"], "fr": ["Blumen in einem Park", "Eine Lacke zum Hineinspringen", "Ein Vogel mit etwas im Schnabel"], "so": ["Jemand isst ein Eis", "Jemand mit Sonnenbrille", "Ein Wasserspiel oder Brunnen zum Plantschen"], "he": ["Ein buntes Blatt", "Ein Kürbis", "Ein Regenschirm"]}, "kinl": {"a": ["Ein Traktor", "Eine Kuh", "Ein Pferd", "Ein Schaf", "Ein Huhn", "Eine Katze am Bauernhof", "Ein Kirchturm", "Heuballen", "Ein Bach", "Eine Brücke", "Ein Hase", "Eine Vogelscheuche", "Ein Holzzaun", "Ein Briefkasten", "Ein Hund", "Eine Ente", "Ein Windrad", "Ein Wegweiser", "Ein Bankerl", "Ein Apfelbaum oder Birnbaum", "Ein großes Feld", "Ein Vogel auf einem Zaun"], "wi": ["Ein Schneemann", "Spuren im Schnee", "Ein Schlitten"], "fr": ["Ein Lamm", "Ein Küken", "Eine Blumenwiese"], "so": ["Ein Schmetterling", "Eine Biene", "Ein Kornfeld"], "he": ["Ein Kürbis", "Ein buntes Blatt", "Ein Drache am Himmel"]}};
+var TRIPT={"dat":{"a": ["Bestellt etwas, das keiner von euch kennt, und probiert es gemeinsam", "Macht ein Selfie zu zweit mit Grimasse", "Stellt euch 3 Fragen, die ihr euch noch nie gestellt habt", "Teilt ein Dessert mit zwei Löffeln", "Erfindet eine Geschichte über die Leute am Nebentisch", "Geht 10 Minuten ohne Handy spazieren", "Spielt Schere-Stein-Papier, wer das nächste Getränk holt", "Kauft euch gegenseitig ein kleines Geschenk unter 3 Euro", "Macht ein Foto vom schönsten Moment des Abends", "Tanzt kurz miteinander, egal wo", "Stoßt auf etwas Verrücktes an", "Macht einen Plan fürs nächste Date", "Macht einander ein ehrliches Kompliment", "Macht gemeinsam etwas zum ersten Mal", "Erzählt euch eure Lieblings-Kindheitserinnerung", "Findet ein Lied, das ab jetzt „euer Lied“ ist", "Lasst den anderen etwas für euch beide aussuchen", "Lacht so laut, dass sich jemand umdreht"], "wi": ["Trinkt gemeinsam einen Punsch oder Glühwein", "Geht eislaufen oder schaut beim Eislaufen zu", "Wärmt euch gegenseitig die Hände", "Schaut gemeinsam Weihnachtslichter an", "Teilt euch Maroni oder Bratkartoffeln"], "fr": ["Setzt euch in einen Schanigarten", "Pflückt füreinander eine Blume", "Macht einen Spaziergang durch einen blühenden Park", "Esst gemeinsam das erste Eis der Saison", "Setzt euch in die Sonne und macht 5 Minuten gar nichts"], "so": ["Teilt euch ein Eis", "Macht ein kleines Picknick", "Schaut gemeinsam den Sonnenuntergang an", "Geht barfuß ein Stück", "Kühlt euch die Füße in Wasser ab"], "he": ["Esst gemeinsam Maroni", "Geht durchs raschelnde Laub", "Trinkt Sturm oder Tee zusammen", "Sucht das schönste bunte Blatt füreinander", "Kuschelt euch in eine Decke"]},"hau": {"a": ["Jemand steht die ganze Zeit in der Küche", "Jemand fragt nach dem WLAN-Passwort", "Jemand übernimmt einfach die Musik", "Ein Lied, bei dem alle mitsingen", "Jemand tanzt ganz allein", "Die Chips-Schüssel ist leer", "Jemand kommt richtig spät", "Jemand bringt eine Person mit, die keiner kennt", "Jemand sucht den Flaschenöffner", "Ein Gruppenfoto wird gemacht", "Ein Haustier mitten in der Party", "Jemand sitzt am Boden, obwohl Sessel frei sind", "Jemand erzählt eine Geschichte zum zweiten Mal", "Ein Glas, das keinem gehört", "Ein Schuhberg im Vorzimmer", "Jemand sagt „Ich geh gleich“ und bleibt noch lange", "Jemand hält eine kleine Rede", "Jemand schläft auf dem Sofa ein", "Jemand isst direkt aus dem Topf", "Eine Schlange vor dem Klo"], "wi": ["Glühwein oder Punsch", "Jemand trägt einen Weihnachtspullover", "Nasse Schuhe im Vorzimmer", "Jemand wärmt sich die Hände an der Tasse", "Überall brennen Kerzen", "Jemand in Kuschelsocken", "Ein Berg Jacken auf dem Bett"], "fr": ["Jemand macht das Fenster für frische Luft auf", "Frühlingsblumen auf dem Tisch", "Jemand plant schon den Sommerurlaub", "Jemand niest wegen Heuschnupfen", "Die Party zieht auf den Balkon", "Ostereier oder Osterdeko"], "so": ["Party auf Balkon oder Terrasse", "Jemand grillt", "Gelsen stören", "Ein Ventilator läuft", "Wassermelone", "Jemand in Flip-Flops", "Die Eiswürfel gehen aus"], "he": ["Ein Kürbis als Deko", "Jemand ist verkleidet", "Sturm oder Most im Glas", "Regenschirme im Vorzimmer", "Maroni oder Kastanien", "Jemand in einem dicken Pulli"]}, "koe": {"a": ["Der Kölner Dom", "Jemand fotografiert den Dom", "Ein Kölsch im schmalen Glas (Stange)", "Ein Köbes, also ein Kellner mit blauer Schürze", "Ein Bierdeckel liegt auf dem Glas: genug Kölsch", "Der Köbes bringt ungefragt ein neues Kölsch", "Die Hohenzollernbrücke mit den Liebesschlössern", "Ein Schiff auf dem Rhein", "Jemand spricht Kölsch (Dialekt)", "Die Kranhäuser am Rheinauhafen", "„Halve Hahn“ auf der Speisekarte", "Ein FC-Köln-Schal oder Geißbock", "Kölnisch Wasser oder das 4711-Haus", "Straßenmusik vor dem Dom", "Ein Büdchen (Kiosk)", "Die Seilbahn über den Rhein", "Jemand sagt „Alaaf“", "Tünnes und Schäl als Figur oder Bild", "Ein Zug fährt über die Hohenzollernbrücke", "Eine Taube am Domplatz"], "wi": ["Ein Weihnachtsmarkt", "Glühwein in einer Weihnachtsmarkt-Tasse", "Reibekuchen", "Eine Eislaufbahn", "Karnevalsdeko im Schaufenster", "Jemand im Karnevalskostüm"], "fr": ["Leute sitzen wieder draußen im Café", "Jemand sonnt sich am Rheinufer", "Radfahrer am Rhein", "Blühende Bäume", "Jemand mit einem Eis in der Hand", "Hochwasser oder viel Wasser im Rhein"], "so": ["Leute sitzen auf den Rheintreppen", "Ein voller Biergarten", "Ein Ausflugsschiff voller Leute", "Jemand mit Sonnenbrand", "Eine Regenbogenfahne", "Leute picknicken auf einer Wiese am Rhein"], "he": ["Jemand im Kostüm (ab 11.11.)", "Nebel über dem Rhein", "Buntes Laub am Rheinufer", "Jemand mit Regenschirm", "Ein Stand mit Reibekuchen", "Der Dom im Nebel oder Regen"]}, "ins": {"a": ["Die Fähre zur Insel", "Ein Leuchtturm", "Ein Fahrradverleih", "Jemand radelt gegen den Wind", "Ein Schaf hinter dem Deich", "Dünen mit hohem Gras", "Eine Möwe schaut auf euer Essen", "Kibbeling oder ein Fischbrötchen", "Poffertjes oder Pannenkoeken", "Ein Strandcafé (Strandpaviljoen)", "Ein Austernfischer: schwarz-weißer Vogel mit orangem Schnabel", "Jemand sagt „Dank je wel“", "Ein Bunker in den Dünen", "Eine Muschel am Strand", "Treibholz am Strand", "Jemand hat Sand im Schuh", "Eine holländische Fahne", "Ein Seehund oder eine Robbe", "Ein Hagelslag-Frühstück (Schokostreusel aufs Brot)", "Ein Fahrrad-Stau am Radweg"], "wi": ["Ein fast leerer Strand", "Jemand stemmt sich gegen den Sturm", "Heiße Schokolade (Chocomel)", "Erbsensuppe (Erwtensoep)", "Raureif auf den Dünen", "Viele Gänse auf einem Feld"], "fr": ["Lämmer auf der Wiese", "Ein Kiebitz", "Tulpen", "Leute am Strand mit dicker Jacke", "Ein Hase in den Dünen", "Jemand fährt mit dem Rad durch einen Schauer"], "so": ["Jemand geht ins kalte Meer", "Ein Drache am Strand", "Eine Sandburg", "Eine Wattwanderung", "Quallen am Strand", "Ein Sonnenuntergang am Meer", "Jemand mit Sonnenbrand"], "he": ["Hohe Wellen im Herbststurm", "Große Schwärme von Zugvögeln", "Pilze im Dünenwald", "Nebel über dem Watt", "Das Licht vom Leuchtturm in der Dämmerung", "Jemand in Regenjacke und Gummistiefeln"]},"wan": {"a": ["Ein Gipfelkreuz", "Jemand macht ein Gipfelfoto mit ausgestreckten Armen", "Jemand beschwert sich über die Gehzeit auf dem Wegweiser", "Ein Hund, der schneller oben ist als alle anderen", "Jemand fragt „Wie weit ist es noch?“", "Jemand packt eine Jause oder Wurstsemmel aus", "Eine Hütte mit Fahne", "Jemand grüßt mit „Servus“ oder „Griaß di“", "Ein Bankerl mit Aussicht", "Jemand trägt Wanderstöcke, benutzt sie aber nicht", "Ein Kind in einer Rückentrage", "Eine Seilbahn oder ein Lift", "Jemand bindet sich die Schuhe neu", "Ein Vogel kreist über euch", "Ein Marterl oder eine kleine Kapelle am Weg", "Jemand rutscht aus und fängt sich wieder"], "wi": ["Ein Gipfelkreuz mit Schnee oder Raureif", "Eine Hütte mit Rauch aus dem Kamin", "Jemand trinkt Tee aus der Thermoskanne", "Eiszapfen", "Tierspuren im Schnee", "Jemand mit Schneeschuhen", "Jemand zieht eine Rodel hinter sich her", "Jemand wirft einen Schneeball", "Kaiserschmarrn oder Germknödel auf der Hütte", "Jemand hat rote Backen vor Kälte"], "fr": ["Krokusse oder Schneeglöckchen am Weg", "Schneereste neben einer grünen Wiese", "Ein Bach mit ganz viel Wasser", "Ein Schmetterling", "Jemand zieht unterwegs die Jacke aus", "Eine matschige Stelle, um die alle herumgehen", "Ein Kuckuck ruft", "Ein Lamm oder ein Kalb"], "so": ["Kühe auf der Alm", "Kuhglocken bimmeln", "Jemand kühlt sich in einem Bach ab", "Ein Murmeltier pfeift oder schaut aus dem Bau", "Jemand mit Sonnenhut", "Heidelbeeren oder Walderdbeeren am Weg", "Ein Gewitter am Horizont", "Jemand macht Pause im Schatten", "Buttermilch oder Almdudler auf der Hütte"], "he": ["Bunte Bäume oder goldene Lärchen", "Nebel im Tal, oben Sonne", "Pilze am Wegrand", "Jemand sammelt Kastanien oder Nüsse", "Geschmückte Kühe beim Almabtrieb", "Jemand trägt Haube, obwohl die Sonne scheint", "Der Wind zerzaust allen die Haare", "Kürbisse bei einem Bauernhof"]}, "sta": {"a": ["Ein Straßenmusiker oder eine Straßenmusikerin", "Touristen mit einem Stadtplan aus Papier", "Jemand fotografiert eine Taube", "Ein berühmtes Gebäude mit Baugerüst", "Ein Souvenirladen mit ganz seltsamen Souvenirs", "Ihr verlauft euch, wenigstens ein bisschen", "Eine Statue mit einer Taube auf dem Kopf", "Ein Café mit einer Schlange davor", "Jemand wirft eine Münze in einen Brunnen", "Ein Fiaker, eine Kutsche oder ein Sightseeing-Bus", "Jemand mit Selfie-Stick", "Jemand isst im Gehen", "Ein Graffiti, das euch gefällt", "Eine Reisegruppe folgt einem Schirm oder einer Fahne", "Jemand fragt nach dem Weg", "Jemand sitzt in einem Museum und ruht die Füße aus"], "wi": ["Ein Weihnachtsmarkt oder Punschstand", "Ein Eislaufplatz", "Ein Maronistand", "Jemand tippt mit Handschuhen am Handy", "Ein Schaufenster mit Weihnachtsdeko", "Jemand trägt Ohrenschützer", "Atemwolken in der kalten Luft", "Lichter, die schon am Nachmittag leuchten"], "fr": ["Jemand sitzt zum ersten Mal draußen im Café", "Ein blühender Baum", "Eine Schlange vor dem Eisgeschäft", "Jemand trägt die Sonnenbrille im Haar", "Tulpen in einem Park", "Ein Regenschauer, und alle flüchten unter ein Vordach"], "so": ["Jemand kühlt die Füße in einem Brunnen", "Eis mit einer Riesenportion", "Jemand sitzt im Schatten unter einem Baum", "Ein Straßenfest oder Open-Air", "Jemand fächelt sich Luft zu", "Kinder spielen in einem Wasserspiel"], "he": ["Laub auf dem Gehsteig", "Jemand mit Schal und Kaffee zum Mitnehmen", "Kürbisdeko vor einem Geschäft", "Ein Maronistand", "Ein Regenschirm, den der Wind umstülpt", "Jemand trinkt Sturm"]}, "see": {"a": ["Ein Schwan", "Jemand lässt Steine übers Wasser hüpfen", "Ein Boot oder Tretboot", "Ein langer Steg", "Ein Hund geht ins Wasser", "Jemand fotografiert das Wasser", "Jemand liest am Ufer", "Ein Segelboot", "Eine Möwe", "Jemand angelt", "Jemand sitzt am Steg und lässt die Beine baumeln", "Enten, die etwas zu fressen wollen"], "wi": ["Ein zugefrorener oder halb gefrorener See", "Jemand geht eisbaden", "Nebel über dem Wasser", "Eisschollen am Ufer", "Eine leere Liegewiese mit Schnee", "Jemand mit Thermoskanne am Ufer", "Eisstockschießen oder Eislaufen", "Spuren im Schnee am Ufer"], "fr": ["Jemand testet mit der Zehe das kalte Wasser", "Entenküken", "Erste Badegäste mit Jacke", "Ein Boot wird ins Wasser gelassen", "Ein blühender Baum am Ufer", "Jemand liegt mit Pulli in der Sonne"], "so": ["Jemand springt vom Steg", "Eine Luftmatratze in Tierform", "Jemand cremt sich ein", "Jemand hat einen Sonnenbrand", "Pommes oder Eis vom Kiosk", "Eine Sandburg", "Ein SUP-Board", "Ein Wasserball", "Jemand schläft auf dem Handtuch"], "he": ["Bunte Blätter auf dem Wasser", "Nebel am Morgen über dem See", "Leere Liegestühle", "Jemand geht trotzdem schwimmen", "Zugvögel ziehen vorbei", "Jemand lässt einen Drachen steigen"]}, "ski": {"a": ["Jemand fällt beim Lift hin", "Eine Skischulgruppe im Entenmarsch", "Ein Pistenbully", "Jemand tanzt beim Après-Ski", "Germknödel oder Kaiserschmarrn", "Jemand verliert einen Handschuh oder Stock", "Ein lustiger Helm mit Ohren oder Hörnern", "Ein Schlepplift", "Jemand liegt im Liegestuhl in der Sonne", "Ein Gipfelselfie", "Jemand fährt im Pflug", "Jemand macht einen Schneeengel", "Eine Schneekanone", "Jemand trinkt Jagatee oder Glühwein", "Ein Snowboarder sitzt mitten auf der Piste", "Jemand rodelt", "Schlagermusik aus einer Hütte", "Jemand hat Skibrillen-Bräune im Gesicht", "Jemand trägt die Ski falsch herum auf der Schulter", "Jemand stellt sich in der Liftschlange vor"], "fr": ["Jemand fährt im T-Shirt Ski", "Sulzschnee und Wasserlacken auf der Piste", "Grüne Wiesen neben der Piste", "Jemand sonnt sich mit Skischuhen auf der Terrasse"]}, "fes": {"a": ["Jemand sitzt auf den Schultern von jemand anderem", "Glitzer im Gesicht", "Eine Fahne oder ein Totem, damit die Freunde einen finden", "Jemand trägt das Shirt der Band, die gerade spielt", "Eine lange Schlange vor den Toiletten", "Jemand ruft „Wo seid ihr?“ ins Handy", "Konfetti oder Papierschlangen", "Jemand trägt Gummistiefel", "Ein Turm aus Bechern", "Jemand surft über die Menge", "Alle rufen „Zugabe!“", "Jemand trägt einen Blumenkranz", "Jemand tanzt ganz vorne wie verrückt", "Ein Zelt mit Fahne oder Lichterkette", "Jemand sammelt Pfandbecher", "Handylichter oder Feuerzeuge in der Luft", "Alle singen bei einem Lied mit", "Jemand trägt nachts eine Sonnenbrille", "Jemand schläft im Gras", "Eine Schlange beim Merch-Stand", "Jemand im Regenponcho", "Ein Foodtruck mit witzigem Namen", "Jemand hat ein Festivalbändchen von einem anderen Festival", "Jemand tanzt mit einer Fahne"], "so": ["Jemand hat einen Sonnenbrand", "Eine Wasserdusche oder ein Sprinkler", "Staub oder Gatsch an den Schuhen", "Jemand liegt im Schatten unter einem Pavillon"]}, "wal": {"a": ["Eine Buche (glatte, graue Rinde)", "Eine Fichte (kurze, spitze Nadeln, Zapfen hängen nach unten)", "Eine Birke (weiße Rinde mit schwarzen Flecken)", "Ein Eichenblatt (Rand ist rund gewellt)", "Moos auf einem Stein oder Baumstamm", "Ein Farn", "Ein Ameisenhaufen", "Ein Specht klopft (zuhören!)", "Ein Loch von einem Specht im Baum", "Ein Eichhörnchen", "Ein Zapfen am Boden", "Ein Baumpilz am Stamm (wie ein kleines Regal)", "Ein umgefallener Baum", "Ein Hochstand für Jäger", "Efeu, der einen Baum hinaufklettert", "Eine Amsel (schwarz mit gelbem Schnabel)", "Ein Rotkehlchen (orange Brust)", "Ein Eichelhäher (blaue Federn am Flügel)", "Spuren von Reh oder Wildschwein", "Aufgewühlte Erde von Wildschweinen", "Ein Baum mit Herz oder Buchstaben in der Rinde", "Ein Bach oder eine Quelle im Wald", "Eine Kiefer (lange Nadeln, immer zu zweit)", "Flechten auf einem Ast"], "wi": ["Tierspuren im Schnee", "Ein Vogelhäuschen", "Eiszapfen an einem Ast", "Ein Futterplatz für Rehe", "Eine Tanne mit Schnee (Nadeln weich, Zapfen stehen nach oben)"], "fr": ["Bärlauch (riecht nach Knoblauch)", "Buschwindröschen (kleine weiße Blumen am Waldboden)", "Ein Vogelnest", "Junge, hellgrüne Blätter", "Ein Kuckuck ruft", "Eine Kröte oder ein Frosch"], "so": ["Heidelbeersträucher", "Walderdbeeren", "Ein Hirschkäfer oder ein anderer großer Käfer", "Eine Libelle", "Eine Brennnessel", "Ein Schmetterling im Wald"], "he": ["Ein Fliegenpilz (rot mit weißen Punkten)", "Eicheln", "Bucheckern (kleine dreieckige Nüsse)", "Ein Ahornsamen (Propeller)", "Bunte Blätter am Waldboden", "Eine Lärche mit goldenen Nadeln"]}, "unts": {"a": ["Jemand fragt „Sind wir bald da?“", "Ein Foto, auf dem alle drauf sind", "Ein Schild mit lustigem Text", "Jemand verfährt oder verläuft sich", "Ein Auto mit Kennzeichen aus einem anderen Land", "Jemand parkt sehr schief", "Ein umgefallener E-Scooter", "Ein Fahrradbote mit großem Rucksack", "Ein Café mit lustigem Namen", "Eine Baustelle mit einem Kran", "Jemand hupt", "Ein Hund in einem Geschäft", "Ein Haus mit vielen Balkonpflanzen", "Jemand rennt zur Straßenbahn oder zum Bus", "Ein Lokal mit Schanigarten", "Ein Würstelstand"], "wi": ["Ein Schneepflug oder Streufahrzeug", "Ein eingeschneites Auto", "Jemand rutscht auf dem Gehsteig"], "fr": ["Ein Balkon voller Blumen", "Jemand putzt Fenster", "Jemand radelt zum ersten Mal ohne Jacke"], "so": ["Ein Eiswagen oder Eisgeschäft", "Jemand mit Badetasche", "Ein offenes Cabrio"], "he": ["Ein Kürbis vor einer Haustür", "Jemand kehrt Laub", "Ein Sturm-Schild bei einem Heurigen oder Lokal"]}, "untl": {"a": ["Jemand fragt „Sind wir bald da?“", "Ein Foto, auf dem alle drauf sind", "Ein Schild mit lustigem Text", "Jemand verfährt oder verläuft sich", "Ein Traktor auf der Straße", "Ein Hofladen oder Selbstbedienungs-Kasterl", "Ein Maibaum", "Ein Wirtshaus mit Gastgarten", "Ein Kirchturm mit Zwiebelhaube", "Ein Wegkreuz oder Marterl", "Ein Ortsschild mit lustigem Namen", "Heuballen auf einem Feld", "Ein Windrad", "Gartenzwerge in einem Vorgarten", "Ein Plakat für ein Feuerwehrfest", "Ein Hund liegt mitten in der Einfahrt", "Jemand winkt euch vom Feld oder Garten zu", "Kühe, Schafe oder Pferde auf der Weide"], "wi": ["Ein Schneepflug", "Rauch aus vielen Kaminen", "Ein Traktor mit Schneeschaufel"], "fr": ["Ein gelbes Rapsfeld", "Ein Storch", "Jemand arbeitet im Gemüsegarten"], "so": ["Ein Freibad", "Ein Mähdrescher", "Jemand verkauft Erdbeeren oder Kirschen am Straßenrand"], "he": ["Ein Kürbisstand", "Ein Heuriger mit Buschen", "Weinlese oder Apfelernte"]}, "kins": {"a": ["Ein rotes Auto", "Ein gelbes Auto", "Ein Bus", "Eine Straßenbahn", "Ein Polizeiauto", "Ein Feuerwehrauto", "Ein Müllauto", "Ein Kran", "Ein Bagger", "Eine Ampel wird grün", "Ein Zebrastreifen", "Eine Taube", "Ein Hund an der Leine", "Eine Katze im Fenster", "Ein Fahrrad mit Kindersitz", "Ein Kinderwagen", "Jemand mit Luftballon", "Ein Spielplatz", "Eine Uhr an einem Haus", "Ein Brunnen", "Eine Statue", "Ein Flugzeug am Himmel", "Ein Eisgeschäft", "Ein Hund, der bellt"], "wi": ["Ein Schneemann", "Ein Christbaum", "Jemand mit Bommelhaube"], "fr": ["Blumen in einem Park", "Eine Lacke zum Hineinspringen", "Ein Vogel mit etwas im Schnabel"], "so": ["Jemand isst ein Eis", "Jemand mit Sonnenbrille", "Ein Wasserspiel oder Brunnen zum Plantschen"], "he": ["Ein buntes Blatt", "Ein Kürbis", "Ein Regenschirm"]}, "kinl": {"a": ["Ein Traktor", "Eine Kuh", "Ein Pferd", "Ein Schaf", "Ein Huhn", "Eine Katze am Bauernhof", "Ein Kirchturm", "Heuballen", "Ein Bach", "Eine Brücke", "Ein Hase", "Eine Vogelscheuche", "Ein Holzzaun", "Ein Briefkasten", "Ein Hund", "Eine Ente", "Ein Windrad", "Ein Wegweiser", "Ein Bankerl", "Ein Apfelbaum oder Birnbaum", "Ein großes Feld", "Ein Vogel auf einem Zaun"], "wi": ["Ein Schneemann", "Spuren im Schnee", "Ein Schlitten"], "fr": ["Ein Lamm", "Ein Küken", "Eine Blumenwiese"], "so": ["Ein Schmetterling", "Eine Biene", "Ein Kornfeld"], "he": ["Ein Kürbis", "Ein buntes Blatt", "Ein Drache am Himmel"]}};
 var tripSel=-1,tripForm={act:"wan",vr:"s",sd:"",st:"",ed:"",et:"",name:"",code:""},tripOpen=false,tripJoin=null,tripPushT=0,tripLeaveT=0,tripBusy=false;
 function seasonOf(d){var m=d.getMonth();return m===11||m<2?"wi":m<5?"fr":m<8?"so":"he"}
 function p2(n){return(n<10?"0":"")+n}
@@ -932,7 +1101,7 @@ function tMk(act,vr,st,en,code){var s0=new Date(st);return{code:code,act:act,vr:
 function tripParse(code){
 code=String(code||"").trim().toLowerCase();
 var m=/^x-([a-z]{3})([sl]?)-(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})-([0-9a-z]{1,3})-[a-z0-9]{3}$/.exec(code);
-if(m&&ACTS[m[1]]&&(!ACTS[m[1]].v||m[2])){var st=new Date(+m[3],+m[4]-1,+m[5],+m[6],+m[7]).getTime(),du=parseInt(m[8],36);
+if(m&&ACTS[m[1]]&&!ACTS[m[1]].solo&&(!ACTS[m[1]].v||m[2])){var st=new Date(+m[3],+m[4]-1,+m[5],+m[6],+m[7]).getTime(),du=parseInt(m[8],36);
 if(!(du>=30&&du<=10080))return null;return tMk(m[1],m[2],st,st+du*60000,code)}
 m=/^aus-([a-z]+)-(\d{4})(\d{2})(\d{2})-([1-7])-[a-z0-9]{4}$/.exec(code);
 if(m&&OLDACT[m[1]]){var a=new Date(+m[2],+m[3]-1,+m[4]),b=new Date(+m[2],+m[3]-1,+m[4]);b.setDate(b.getDate()+(+m[5]));return tMk(OLDACT[m[1]],"",a.getTime(),b.getTime(),code)}
@@ -968,35 +1137,39 @@ tFix();
 var tr=me.trip,h="";
 if(tripJoin&&!(tr&&tr.code===tripJoin.code)){
 var j=tripJoin,over=Date.now()>=j.end;
-h='<div class="tripBox"><h2>Ausflug-Bingo</h2><p class="tripSub">'+esc(tLabel(j))+'<br>'+esc(tSpan(j))+'</p>';
-if(over)h+='<p>Dieser Ausflug ist schon vorbei.</p><div class="btns" style="grid-template-columns:1fr"><button data-t="nojoin">Schließen</button></div>';
-else{h+='<p style="margin:0">Du bist eingeladen! Du bekommst eine eigene Ausflugs-Karte. Deine normale Karte bleibt, wie sie ist.</p>';
-if(tr&&tPhase(tr)!=="aus")h+='<p class="note">Du spielst gerade bei einem anderen Ausflug mit. Wenn du hier mitspielst, endet der andere für dich.</p>';
-h+='<label for="tripName">Dein Name beim Ausflug</label><input id="tripName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname" value="'+esc(tripForm.name)+'">';
+h='<div class="tripBox"><h2>Themen-Bingo</h2><p class="tripSub">'+esc(tLabel(j))+'<br>'+esc(tSpan(j))+'</p>';
+if(over)h+='<p>Diese Runde ist schon vorbei.</p><div class="btns" style="grid-template-columns:1fr"><button data-t="nojoin">Schließen</button></div>';
+else{h+='<p style="margin:0">Du bist eingeladen! Du bekommst eine eigene Themen-Karte. Deine normale Karte bleibt, wie sie ist.</p>';
+if(tr&&tPhase(tr)!=="aus")h+='<p class="note">Du spielst gerade bei einer anderen Runde mit. Wenn du hier mitspielst, endet der andere für dich.</p>';
+h+='<label for="tripName">Dein Name in der Runde</label><input id="tripName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname" value="'+esc(tripForm.name)+'">';
 h+='<div class="btns"><button class="primary" data-t="join"'+(tripBusy?' disabled':'')+'>Mitspielen</button><button data-t="nojoin">Nein danke</button></div>'}
 box.innerHTML=h+'</div>';return}
 if(!tr){
-if(!tripOpen){box.innerHTML='<button id="tripOpen" data-t="open">🥾 Ausflug-Bingo starten</button>';return}
+if(!tripOpen){box.innerHTML='<button id="tripOpen" data-t="open">🎯 Themen-Bingo starten</button>';return}
 var fi=tFormInfo(),A=ACTS[tripForm.act];
-h='<div class="tripBox"><h2>🥾 Ausflug-Bingo</h2><p class="tripSub">Für einen Ausflug mit der Gruppe: eigene Karte und eigenes Ranking, nur für diese Zeit. Deine normale Karte bleibt, wie sie ist.</p>';
-h+='<label>Was macht ihr?</label><div class="tActs">';
-for(var a in ACTS)h+='<button data-act="'+a+'" aria-pressed="'+(tripForm.act===a?"true":"false")+'">'+ACTS[a].e+' '+esc(ACTS[a].n)+'</button>';
-h+='</div>';
+h='<div class="tripBox"><h2>🎯 Themen-Bingo</h2><p class="tripSub">Für einen Ausflug, eine Party oder ein Date: eigene Karte und eigenes Ranking, nur für diese Zeit. Deine normale Karte bleibt, wie sie ist.</p>';
+h+='<label>Was macht ihr?</label>';
+ACTG.forEach(function(g){h+='<p class="tGrp">'+g[0]+'</p><div class="tActs">'+g[1].map(function(a){return '<button data-act="'+a+'" aria-pressed="'+(tripForm.act===a?"true":"false")+'">'+ACTS[a].e+' '+esc(ACTS[a].n)+'</button>'}).join("")+'</div>'});
+if(A.solo){h+='<p class="note" style="margin-top:10px">'+(tripForm.act==="red"?'🤫 Nur für dich und geheim: Hake unauffällig ab, was dir beim Date auffällt, rote Flaggen und grüne Flaggen. Am Ende gibt es ein Fazit.':'💞 Ihr spielt zu zweit auf diesem Handy und füllt gemeinsam eine Karte. Kein Code, kein Gegeneinander.')+'</p>';
+if(me.solo)h+='<p class="note">Es läuft schon ein '+esc(ACTS[me.solo.act].n)+'. Wenn du neu startest, endet das alte.</p>';
+h+='<div class="btns"><button class="primary" data-t="solo">Los geht’s</button><button data-t="close">Abbrechen</button></div>';box.innerHTML=h+'</div>';return}
 if(A.v)h+='<label>Wo seid ihr unterwegs?</label><div class="tVar"><button data-vr="s" aria-pressed="'+(tripForm.vr==="s"?"true":"false")+'">🏙️ In der Stadt</button><button data-vr="l" aria-pressed="'+(tripForm.vr==="l"?"true":"false")+'">🌾 Am Land</button></div>';
 h+='<label for="tripSD">Beginn</label><div class="tWhen"><input type="date" id="tripSD" value="'+esc(tripForm.sd)+'" aria-label="Beginn Datum"><input type="time" id="tripST" value="'+esc(tripForm.st)+'" aria-label="Beginn Uhrzeit"></div>';
 h+='<label for="tripED">Ende</label><div class="tWhen"><input type="date" id="tripED" value="'+esc(tripForm.ed)+'" aria-label="Ende Datum"><input type="time" id="tripET" value="'+esc(tripForm.et)+'" aria-label="Ende Uhrzeit"></div>';
 h+='<p class="note" style="margin:4px 0 0">Höchstens 1 Woche.</p>';
-h+='<label for="tripName">Dein Name beim Ausflug</label><input id="tripName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname" value="'+esc(tripForm.name)+'">';
+h+='<label for="tripName">Dein Name in der Runde</label><input id="tripName" maxlength="20" autocomplete="off" placeholder="Name oder Spitzname" value="'+esc(tripForm.name)+'">';
 h+='<p class="note" id="tripPrev">Aufgaben passend zu: '+esc(tLabel(fi))+'</p>';
-h+='<div class="btns"><button class="primary" data-t="create"'+(tripBusy?' disabled':'')+'>Ausflug erstellen</button><button data-t="close">Abbrechen</button></div>';
-h+='<label for="tripCode">Oder: Ausflug-Code von Freunden</label><div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="tripCode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="x-…" value="'+esc(tripForm.code)+'"><button data-t="code">Weiter</button></div>';
+h+='<div class="btns"><button class="primary" data-t="create"'+(tripBusy?' disabled':'')+'>Runde erstellen</button><button data-t="close">Abbrechen</button></div>';
+h+='<label for="tripCode">Oder: Code von Freunden</label><div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="tripCode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="x-…" value="'+esc(tripForm.code)+'"><button data-t="code">Weiter</button></div>';
 box.innerHTML=h+'</div>';return}
 if(tChFill(tr)){save();if(tPhase(tr)==="los")tripSched()}
 var ph=tPhase(tr),rows=tRows(tr);if(ph==="aus")tArch(tr);
 h='<div class="tripBox"><h2>'+esc(tLabel(tr))+'</h2><p class="tripSub">'+esc(tSpan(tr))+' · '+(ph==="vor"?"noch nicht gestartet":ph==="los"?"läuft":"vorbei")+'</p>';
+var na=(Array.isArray(me.trips)?me.trips:[]).filter(function(x){return ACTS[x.act]&&x.code!==tr.code}).length;
+if(na)h+='<button class="tArchTop" data-t="arch">📚 Vergangene Runden ('+na+')</button>';
 if(ph==="aus"){var w=rows.filter(function(x){return x.r===1&&x.v>0});
-h+='<p class="tripWin">🏁 Der Ausflug ist vorbei!<br>'+(w.length?'🏆 Gewonnen hat '+w.map(function(x){return esc(x.n)+(x.you?' (du)':'')}).join(" und ")+' mit '+w[0].v+' Punkten':'Niemand hat Punkte gesammelt.')+'</p>'}
-h+='<div class="tripPts"><span>'+(ph==="aus"?"Deine Punkte":"Deine Ausflugs-Punkte")+'<br><small>'+tr.board.filter(function(c){return c.s}).length+'/9 auf der Karte · '+tLines(tr.board)+' Reihen</small></span><b>'+tr.pts+'</b></div>';
+h+='<p class="tripWin">🏁 Die Runde ist vorbei!<br>'+(w.length?'🏆 Gewonnen hat '+w.map(function(x){return esc(x.n)+(x.you?' (du)':'')}).join(" und ")+' mit '+w[0].v+' Punkten':'Niemand hat Punkte gesammelt.')+'</p>'}
+h+='<div class="tripPts"><span>'+(ph==="aus"?"Deine Punkte":"Deine Punkte in dieser Runde")+'<br><small>'+tr.board.filter(function(c){return c.s}).length+'/9 auf der Karte · '+tLines(tr.board)+' Reihen</small></span><b>'+tr.pts+'</b></div>';
 if(ph!=="aus"){
 h+='<div class="board">'+tr.board.map(function(c,i){return '<button class="cell'+(i===tripSel?' sel':'')+(ph==="vor"?' lock':'')+'" data-ti="'+i+'" aria-pressed="'+(c.s?'true':'false')+'"><span>'+(c.s?'✓ ':'')+esc(c.t)+'</span><span class="pp">1</span></button>'}).join("")+'</div>';
 var c=tr.board[tripSel];
@@ -1007,8 +1180,8 @@ h+=tChHtml(tr,ph);
 h+='<h3>Ranking</h3><ol class="rank" style="list-style:none;margin:0;padding:0">'+rankHtml(rows)+'</ol>';
 var t=tr.last?new Date(tr.last):null;
 h+='<p class="note" style="margin-top:4px">'+(tr.err?esc(tr.err)+' ':t?'Aktualisiert um '+hm(t)+' Uhr. ':'')+(rows.length<2&&ph!=="aus"?'Noch niemand dabei? Lade deine Freunde ein! ':'')+'Code: <span class="tripCode">'+esc(tr.code)+'</span></p>';
-if(ph!=="aus")h+='<div class="btns"><button class="primary" data-t="share">Freunde einladen</button><button data-t="ref">Aktualisieren</button></div><button data-t="leave" style="width:100%;margin-top:8px">'+(tripLeaveT?'Wirklich verlassen? Nochmal tippen':'Ausflug verlassen')+'</button>';
-else h+='<div class="btns"><button data-t="ref">Aktualisieren</button><button class="primary" data-t="end">Ausflug schließen</button></div>';
+if(ph!=="aus")h+='<div class="btns"><button class="primary" data-t="share">Freunde einladen</button><button data-t="ref">Aktualisieren</button></div><button data-t="leave" style="width:100%;margin-top:8px">'+(tripLeaveT?'Wirklich verlassen? Nochmal tippen':'Runde verlassen')+'</button>';
+else h+='<div class="btns"><button data-t="ref">Aktualisieren</button><button class="primary" data-t="end">Runde schließen</button></div>';
 var fo=document.activeElement&&document.activeElement.id==="tripChIn";box.innerHTML=h+'</div>';if(fo){var ci=$("tripChIn");if(ci){ci.focus();try{ci.setSelectionRange(ci.value.length,ci.value.length)}catch(x){}}}}
 var tArchOpen=false,tArchF="all",tArchSel="",tArchDelT=0;
 function tArch(tr){if(!tr||!Array.isArray(tr.board)||tPhase(tr)!=="aus")return;if(!Array.isArray(me.trips))me.trips=[];
@@ -1023,17 +1196,18 @@ function renderTArch(){
 var box=$("tripArch");if(!box||!me)return;
 var L=(Array.isArray(me.trips)?me.trips:[]).filter(function(x){return ACTS[x.act]});
 if(!L.length){box.innerHTML="";return}
-if(!tArchOpen){box.innerHTML='<button id="tArchBtn" data-z="open">📚 Vergangene Ausflüge ('+L.length+')</button>';return}
+if(!tArchOpen){box.innerHTML='<button id="tArchBtn" data-z="open">📚 Vergangene Runden ('+L.length+')</button>';return}
 var cnt={};L.forEach(function(x){cnt[x.act]=(cnt[x.act]||0)+1});
 if(tArchF!=="all"&&!cnt[tArchF])tArchF="all";
-var h='<div class="tripBox"><h2>📚 Vergangene Ausflüge</h2><p class="tripSub">Tippe auf einen Ordner, dann auf einen Ausflug für das Ranking.</p><div class="tActs">';
+var h='<div class="tripBox"><h2>📚 Vergangene Runden</h2><p class="tripSub">Tippe auf einen Ordner, dann auf eine Runde für die Details.</p><div class="tActs">';
 h+='<button data-zf="all" aria-pressed="'+(tArchF==="all")+'">📂 Alle ('+L.length+')</button>';
 for(var a in ACTS)if(cnt[a])h+='<button data-zf="'+a+'" aria-pressed="'+(tArchF===a)+'">'+ACTS[a].e+' '+esc(ACTS[a].n)+' ('+cnt[a]+')</button>';
 h+='</div><ul class="tArchList">';
 L.filter(function(x){return tArchF==="all"||x.act===tArchF}).forEach(function(x){
 var op=tArchSel===x.code,win=x.place===1&&x.pts>0;
-h+='<li><button class="tArchItem" data-zi="'+esc(x.code)+'" aria-expanded="'+op+'"><span>'+esc(tLabel(x))+'<small>'+esc(tSpan(x))+'</small><small>'+(win?'🏆 ':'')+'Platz '+x.place+' von '+x.of+'</small></span><b>'+x.pts+'<small>Punkte</small></b></button>';
-if(op){var rows=sortRows(x.rows.map(function(r){return{n:r.n,v:r.v,you:!!r.y}}));
+h+='<li><button class="tArchItem" data-zi="'+esc(x.code)+'" aria-expanded="'+op+'"><span>'+esc(tLabel(x))+'<small>'+esc(tSpan(x))+'</small><small>'+(x.res?esc(x.res):(win?'🏆 ':'')+'Platz '+x.place+' von '+x.of)+'</small></span><b>'+x.pts+'<small>'+(x.unit||'Punkte')+'</small></b></button>';
+if(op&&x.res){h+='<div class="tArchMore"><p class="note" style="margin:4px 0 8px">'+esc(x.det||'')+'</p><button data-z="del" style="width:100%">'+(tArchDelT?'Wirklich löschen? Nochmal tippen':'Aus der Liste löschen')+'</button></div>'}
+else if(op){var rows=sortRows(x.rows.map(function(r){return{n:r.n,v:r.v,you:!!r.y}}));
 h+='<div class="tArchMore"><ol class="rank">'+rankHtml(rows)+'</ol><p class="note" style="margin:4px 0 8px">Du hast als „'+esc(x.name)+'“ mitgespielt und '+x.seen+' '+(x.seen===1?'Ding':'Dinge')+' gesehen'+(x.chn?' und '+x.chd+' von '+x.chn+' Aufgaben erfüllt':'')+'.</p>';
 h+='<button data-z="del" style="width:100%">'+(tArchDelT?'Wirklich löschen? Nochmal tippen':'Aus der Liste löschen')+'</button></div>'}
 h+='</li>'});
@@ -1047,7 +1221,7 @@ var a=b.getAttribute("data-z");
 if(a==="open"){tArchOpen=true;render()}
 else if(a==="close"){tArchOpen=false;tArchSel="";render()}
 else if(a==="del"){if(!tArchDelT){tArchDelT=setTimeout(function(){tArchDelT=0;render()},4000);render();return}
-clearTimeout(tArchDelT);tArchDelT=0;me.trips=me.trips.filter(function(x){return x.code!==tArchSel});tArchSel="";save();render();toast("Ausflug gelöscht")}});
+clearTimeout(tArchDelT);tArchDelT=0;me.trips=me.trips.filter(function(x){return x.code!==tArchSel});tArchSel="";save();render();toast("Runde gelöscht")}});
 var CHAL={"wan": ["Mach ein Gipfelfoto in einer lustigen Pose", "Grüß 5 Leute mit „Servus“ oder „Griaß di“", "Find einen schönen Stein und trag ihn bis zur nächsten Pause", "Erzähl beim Gehen einen Witz", "Mach ein Foto vom schönsten Ausblick", "Geh 10 Minuten lang voraus und führ die Gruppe", "Teil deine Jause mit jemandem", "Frag jemanden am Weg nach einem Tipp für die Strecke", "Mach ein Gruppenfoto mit Selbstauslöser", "Schätz die Höhe vom Gipfel, dann schau nach", "Sing ein Lied, bis jemand mitsingt", "Find einen Wanderstock aus Holz und benutz ihn"], "sta": ["Mach ein Foto mit einer Sehenswürdigkeit im Hintergrund", "Frag eine fremde Person nach dem Weg", "Probier etwas, das du noch nie gegessen hast", "Kauf eine kleine Erinnerung unter 5 Euro", "Fotografier den schönsten Hauseingang", "Mach ein Foto, auf dem alle springen", "Lass dir von jemandem ein Lokal empfehlen", "Find ein Graffiti und mach ein Foto davon", "Schreib eine Postkarte", "Mach ein Selfie im Spiegel eines Schaufensters", "Gib Straßenmusik etwas Kleingeld", "Find den ältesten Baum oder das älteste Haus in der Nähe"], "see": ["Lass einen Stein mindestens 3-mal springen", "Bau eine Sandburg oder einen Steinturm", "Mach ein Foto von euren Füßen im Wasser", "Geh mindestens bis zu den Knien ins Wasser", "Hol für alle ein Eis oder etwas zu trinken", "Mach ein Foto vom Himmel über dem Wasser", "Find die schönste Muschel oder den schönsten Stein", "Schreib eure Namen in den Sand oder auf einen Stein", "Spiel 5 Minuten Ball oder Frisbee", "Lieg 5 Minuten einfach nur da und mach nichts", "Mach ein Foto in einer Badepose", "Erfinde einen Namen für eine Ente oder einen Fisch"], "ski": ["Fahr eine ganze Abfahrt ohne Stopp", "Mach ein Foto im Lift oder in der Gondel", "Bestell einen Germknödel oder Kaiserschmarrn", "Mach einen Schnee-Engel", "Fahr genau in der Spur von jemandem", "Zieh jemanden auf der Rodel oder lass dich ziehen", "Mach ein Gruppenfoto ganz oben", "Triff ein Schild mit einem Schneeball", "Frag jemanden im Lift, woher die Person kommt", "Fahr die letzte Abfahrt mit allen gemeinsam", "Bau einen kleinen Schneemann", "Trink einen Tee oder Jagertee auf der Hütte"], "fes": ["Tanz bei einem Lied ganz vorne", "Lern jemanden kennen und mach ein Foto zusammen", "Sing ein ganzes Lied lauthals mit", "Probier Essen von einem Stand, den du nicht kennst", "Tausch etwas mit einer fremden Person", "Lass dir Glitzer ins Gesicht machen", "Mach ein Foto mit der Bühne im Hintergrund", "Frag jemanden nach der besten Band des Tages", "Tanz bei einer Band, die du nicht kennst", "Bring der Gruppe Wasser für alle", "Mach ein Foto von dem verrücktesten Outfit", "Schaff es, dass die Leute neben dir mitklatschen"], "wal": ["Find ein Blatt, das größer ist als deine Hand", "Bau ein kleines Haus aus Stöcken", "Umarm einen Baum 10 Sekunden lang", "Sei 1 Minute ganz still und zähl die Vogelstimmen", "Find 3 verschiedene Blätter", "Schätz, wie alt ein großer Baum ist", "Find einen Zapfen und nimm ihn mit", "Mach ein Foto von einem Pilz (nicht angreifen)", "Geh 20 Schritte mit geschlossenen Augen, jemand führt dich", "Find einen Stein mit Moos drauf", "Riech an 3 verschiedenen Pflanzen", "Find ein Tier-Versteck, zum Beispiel ein Loch oder ein Nest"], "unts": ["Lass dir von einer fremden Person etwas in der Gegend empfehlen", "Kauf einen Snack, den du noch nie probiert hast", "Mach ein Foto von einem lustigen Schild", "Mach einer Person ein Kompliment", "Geh eine Strecke zu Fuß, die ihr sonst fahrt", "Mach ein Selfie mit einer Statue", "Find einen Ort mit schöner Aussicht", "Halte jemandem die Tür auf", "Bestell etwas in einer anderen Sprache", "Mach ein Foto von einem Haus in deiner Lieblingsfarbe", "Find etwas, das es nur in dieser Stadt gibt", "Fahr eine Station mit einem anderen Verkehrsmittel als sonst"], "untl": ["Grüß 5 Leute im Vorbeigehen oder Vorbeifahren", "Kauf etwas in einem Hofladen oder an einem Selbstbedienungsstand", "Mach ein Foto mit einem Ortsschild", "Find ein Tier und gib ihm einen Namen", "Mach ein Foto von einem Traktor", "Trink etwas in einem Dorfwirtshaus", "Mach ein Panoramafoto", "Frag jemanden aus dem Ort nach einem Tipp", "Spiel „Ich sehe was, was du nicht siehst“", "Find den höchsten Kirchturm, den man sieht", "Mach ein Foto von dem schönsten Bauernhaus", "Erfinde eine Geschichte zu einem Ortsnamen"], "kins": ["Hüpf 10-mal auf einem Bein", "Zähl 5 rote Autos", "Wink einem Bus oder einer Straßenbahn", "Find einen Buchstaben von deinem Namen auf einem Schild", "Hüpf über 10 Pflastersteine, ohne die Ritzen zu berühren", "Mach eine Statue nach", "Mach ein lustiges Gesicht für ein Foto", "Find etwas Rotes und zeig es allen", "Sing ein Lied mit allen zusammen", "Zähl 5 Hunde", "Find eine Taube und mach nach, wie sie geht", "Gib einem Straßenmusiker eine Münze"], "kinl": ["Mach Tiergeräusche nach: Kuh, Schaf und Hahn", "Find eine Feder", "Lauf bis zum nächsten Baum und zurück", "Find 3 verschiedene Blumen oder Blätter", "Spring über einen Ast oder eine Pfütze", "Sag einem Tier „Hallo“", "Sammle 5 schöne Steine", "Hüpf 10-mal auf einem Bein", "Find einen Stock, der aussieht wie ein Buchstabe", "Mach ein lustiges Gesicht für ein Foto", "Zähl alle Kühe, die du siehst", "Bau einen kleinen Turm aus Steinen"], "hau": ["Bring jemanden zum Tanzen", "Lern die Namen von 3 neuen Leuten", "Bring die Gastgeberin oder den Gastgeber zum Lachen", "Wünsch dir ein Lied und sing mit", "Mach ein Gruppenfoto mit mindestens 5 Leuten", "Bring jemandem ungefragt ein Glas Wasser", "Erzähl einen Witz", "Hilf kurz beim Aufräumen", "Starte ein Spiel, zum Beispiel Uno oder „Wer bin ich“", "Find heraus, wer am weitesten angereist ist", "Mach jemandem ein ehrliches Kompliment", "Find heraus, woher sich zwei Gäste kennen"], "koe": ["Sag zu jemandem „Alaaf“ und schau, ob es zurückkommt", "Leg den Bierdeckel aufs Glas, wenn du genug hast", "Probier einen Halve Hahn oder Reibekuchen", "Mach ein Selfie, auf dem der ganze Dom drauf ist", "Find an der Hohenzollernbrücke ein Schloss mit deinem Anfangsbuchstaben", "Lern ein Wort Kölsch und benutz es", "Frag einen Köbes nach seinem Lieblingsessen", "Geh am Rhein entlang bis zur nächsten Brücke", "Riech an Kölnisch Wasser", "Zähl die Kölsch-Stangen auf einem Tablett (Kranz)", "Mach ein Foto vom Rhein mit Schiff", "Find heraus, wie viele Stufen der Domturm hat"], "ins": ["Radel bis zum Leuchtturm", "Bestell auf Niederländisch: „Een … alstublieft“", "Probier Kibbeling, Poffertjes oder Hagelslag", "Lern ein niederländisches Wort und benutz es", "Mach ein Foto auf der Düne mit dem Meer im Hintergrund", "Find eine Muschel und nimm sie mit", "Renn mit offener Jacke gegen den Wind", "Mach ein Foto mit einem Schaf im Hintergrund", "Geh barfuß am Strand", "Zähl die Fahrräder vor einem Supermarkt", "Wink der Fähre", "Find den schönsten Platz für den Sonnenuntergang"]};
 var CHP=3,tChBusy=false;
 function tChPts(tr){return(tr.ch||[]).filter(function(c){return c.s}).length*CHP}
@@ -1091,8 +1265,8 @@ return api("/state?team="+encodeURIComponent(tr.code)).then(function(j){if(me.tr
 tr.tm=(j.members||[]).map(function(m){return{id:m.id,n:m.n,p:m.w===tr.sk?m.wp:0}});tr.wt=(j.tasks||[]).map(function(t){return{k:t.k,t:t.t,by:t.by,bn:t.bn}});tr.last=Date.now();tr.err="";if(tChFill(tr)&&tPhase(tr)==="los")tripSched();save()
 }).catch(function(){tr.err="Keine Verbindung. Es gilt der zuletzt geladene Stand."}).then(function(){render()})}
 function tripEnter(code,name){
-var info=tripParse(code);if(!info){toast("Dieser Ausflug-Code passt nicht");return}
-if(Date.now()>=info.end){toast("Dieser Ausflug ist schon vorbei");return}
+var info=tripParse(code);if(!info){toast("Dieser Code passt nicht");return}
+if(Date.now()>=info.end){toast("Diese Runde ist schon vorbei");return}
 name=tName(name);if(!name){toast("Bitte einen Namen eingeben");return}
 var tr={code:info.code,act:info.act,vr:info.vr,start:info.start,end:info.end,sea:info.sea,sk:info.sk,id:rid(),name:name,found:[],banked:0,pts:0,sent:-1,skips:3,tm:[],last:0,err:""};
 tr.board=tripBoard(tr);tripBusy=true;render();
@@ -1101,15 +1275,15 @@ api("/sync",tripPayload(tr,true)).then(function(){
 tr.sent=0;if(old&&old.code!==tr.code)tArch(old);if(old&&old.code!==tr.code)api("/leave",{team:old.code,id:old.id,n:old.name}).catch(function(){});
 me.trip=tr;me.tripName=name;tripJoin=null;tripOpen=false;tripSel=-1;save();
 try{if(/[?&]ausflug=/.test(location.search))history.replaceState(null,"",location.pathname)}catch(e){}
-toast("Du bist beim Ausflug dabei!");tripPull()
-}).catch(function(e){toast(e.message==="vergeben"?"Diesen Namen gibt es beim Ausflug schon. Nimm bitte einen anderen.":e.message==="voll"?"Der Ausflug ist voll":"Hat nicht geklappt. Bitte nochmal versuchen.")
+toast("Du bist in der Runde dabei!");tripPull()
+}).catch(function(e){toast(e.message==="vergeben"?"Diesen Namen gibt es in der Runde schon. Nimm bitte einen anderen.":e.message==="voll"?"Die Runde ist voll":"Hat nicht geklappt. Bitte nochmal versuchen.")
 }).then(function(){tripBusy=false;render()})}
 function tripCreate(){
 var st=tIn(tripForm.sd,tripForm.st),en=tIn(tripForm.ed,tripForm.et);
 if(isNaN(st)||isNaN(en)){toast("Bitte Beginn und Ende ganz ausfüllen");return}
 if(en<=st){toast("Das Ende muss nach dem Beginn sein");return}
-if(en-st<30*60000){toast("Ein Ausflug dauert mindestens 30 Minuten");return}
-if(en-st>7*864e5+3600000){toast("Ein Ausflug dauert höchstens 1 Woche");return}
+if(en-st<30*60000){toast("Eine Runde dauert mindestens 30 Minuten");return}
+if(en-st>7*864e5+3600000){toast("Eine Runde dauert höchstens 1 Woche");return}
 if(en<=Date.now()){toast("Das Ende liegt schon in der Vergangenheit");return}
 var sd=new Date(st),du=Math.min(10080,Math.round((en-st)/60000));
 var code="x-"+tripForm.act+(ACTS[tripForm.act].v?tripForm.vr:"")+"-"+sd.getFullYear()+p2(sd.getMonth()+1)+p2(sd.getDate())+p2(sd.getHours())+p2(sd.getMinutes())+"-"+du.toString(36)+"-"+rid().slice(0,3);
@@ -1117,14 +1291,14 @@ tripEnter(code,tripForm.name)}
 function tripCopy(text){
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){toast("Link kopiert. Jetzt in WhatsApp einfügen.")},function(){window.prompt("Link kopieren:",text)});
 else window.prompt("Link kopieren:",text)}
-function tripShare(){var tr=me.trip,u=tripLink(tr),t="Ausflug-Bingo: "+tLabel(tr)+", "+tSpan(tr)+". Spiel mit:";
-if(navigator.share)navigator.share({title:"Ausflug-Bingo",text:t,url:u}).catch(function(){});else tripCopy(t+" "+u)}
+function tripShare(){var tr=me.trip,u=tripLink(tr),t="Themen-Bingo: "+tLabel(tr)+", "+tSpan(tr)+". Spiel mit:";
+if(navigator.share)navigator.share({title:"Themen-Bingo",text:t,url:u}).catch(function(){});else tripCopy(t+" "+u)}
 function tripMark(i){
 var tr=me.trip,c=tr.board[i];if(!c||c.s||tPhase(tr)!=="los")return;
 var before=tTotal(),lb=tLines(tr.board),rb=tRing(tr.board);
 c.s=1;tr.found.push(c.t);
 var after=tTotal(),d=after-before,la=tLines(tr.board),ra=tRing(tr.board);tripSel=-1;
-if(tr.board.every(function(x){return x.s})){tr.banked=after-tChPts(tr);tr.board=tripBoard(tr,tr.found);bingo("Karte voll!","+"+d+" Punkte, neue Ausflugs-Karte",2)}
+if(tr.board.every(function(x){return x.s})){tr.banked=after-tChPts(tr);tr.board=tripBoard(tr,tr.found);bingo("Karte voll!","+"+d+" Punkte, neue Themen-Karte",2)}
 else if(ra&&!rb)bingo("Kreis!","Alle Randfelder: +4 Bonus",3);
 else if(la>lb)bingo("Bingo!","Reihe voll: +"+(la-lb)*2+" Bonus",1);
 else toast("+"+d+" Punkte");
@@ -1157,7 +1331,8 @@ var a=b.getAttribute("data-t"),tr=me.trip;
 if(a==="open"){tripOpen=true;tFormDefaults();if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||"";render()}
 else if(a==="close"){tripOpen=false;render()}
 else if(a==="create")tripCreate();
-else if(a==="code"){var info=tripParse(tripForm.code);if(!info){toast("Dieser Ausflug-Code passt nicht");return}tripJoin=info;render()}
+else if(a==="solo")soloStart(tripForm.act);
+else if(a==="code"){var info=tripParse(tripForm.code);if(!info){toast("Dieser Code passt nicht");return}tripJoin=info;render()}
 else if(a==="join")tripEnter(tripJoin.code,tripForm.name);
 else if(a==="nojoin"){tripJoin=null;try{history.replaceState(null,"",location.pathname)}catch(x){}render()}
 else if(!tr)return;
@@ -1167,9 +1342,10 @@ else if(a==="swap")tripSwap(tripSel);
 else if(a==="sclose"){tripSel=-1;render()}
 else if(a==="share")tripShare();
 else if(a==="chadd")tChAdd();
+else if(a==="arch"){tArchOpen=true;tArchSel="";render();try{$("tripArch").scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}}
 else if(a==="ref")tripPush().then(tripPull).catch(function(){tripPull()});
 else if(a==="leave"){if(!tripLeaveT){tripLeaveT=setTimeout(function(){tripLeaveT=0;render()},4000);render();return}
-clearTimeout(tripLeaveT);tripLeaveT=0;api("/leave",{team:tr.code,id:tr.id,n:tr.name}).catch(function(){});me.trip=null;tripSel=-1;save();render();toast("Ausflug verlassen")}
+clearTimeout(tripLeaveT);tripLeaveT=0;api("/leave",{team:tr.code,id:tr.id,n:tr.name}).catch(function(){});me.trip=null;tripSel=-1;save();render();toast("Runde verlassen")}
 else if(a==="end"){tArch(tr);me.trip=null;tripSel=-1;save();render()}});
 function tFix(){var tr=me&&me.trip;if(!tr)return;if(!ACTS[tr.act]){var na=OLDACT[tr.act];if(na){tr.act=na;tr.vr=""}else{me.trip=null;return}}
 if(ACTS[tr.act].v&&!tr.vr)tr.vr="s";if(!Array.isArray(tr.board)||tr.board.length!==9)me.trip=null}
@@ -1179,12 +1355,80 @@ var q=location.search.match(/[?&]ausflug=([a-z0-9-]+)/i),info=q?tripParse(q[1]):
 if(info&&!(me.trip&&me.trip.code===info.code)){tripJoin=info;if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||(me.trip&&me.trip.name)||""}
 else if(q){try{history.replaceState(null,"",location.pathname)}catch(e){}}
 if(me.trip){if(me.trip.sent!==me.trip.pts)tripPush().catch(function(){});tripPull()}
-render();if(tripJoin){try{$("trip").scrollIntoView({block:"start"})}catch(e){}}}
+render();if(tripJoin)goPg("themen");}
 var tPhaseLast="";
 setInterval(function(){var tr=me&&me.trip;if(!tr||document.hidden)return;var ph=tPhase(tr);
 if(ph!==tPhaseLast){tPhaseLast=ph;if(ph!=="los")tripSel=-1;render()}
 if((ph!=="aus"&&Date.now()-(tr.last||0)>120000)||(ph==="aus"&&(tr.last||0)<tr.end)){tr.last=Date.now();tripPull()}},30000);
 document.addEventListener("visibilitychange",function(){var tr=me&&me.trip;if(!document.hidden&&tr&&Date.now()-(tr.last||0)>60000)tripPull()});
+
+/* ---------- Menüleiste unten ---------- */
+var PG="bingo";
+function goPg(n,keep){if(!$("pg-"+n))return;PG=n;["bingo","themen","team","ich"].forEach(function(k){$("pg-"+k).hidden=k!==n});
+Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){if(b.getAttribute("data-pg")===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+try{sessionStorage.setItem("friends-pg",n)}catch(e){}if(!keep)window.scrollTo(0,0)}
+$("nav").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-pg]"):null;if(b)goPg(b.getAttribute("data-pg"))});
+function renderNav(){if(!me)return;var tr=me.trip,live=!!me.solo||!!(tr&&tPhase(tr)!=="aus"),done=!!(tr&&tPhase(tr)==="aus");
+$("dotThemen").hidden=!(live||done);
+var pi=PS.code?psParse(PS.code):null,pl=!!(pi&&psPhase(pi)==="los"&&me.team);$("dotTeam").hidden=!pl;
+var h="";
+if(me.solo)h+='<button data-go="themen">'+esc(ACTS[me.solo.act].e+" "+ACTS[me.solo.act].n)+' läuft · zur Karte ›</button>';
+if(tr&&ACTS[tr.act]){var ph=tPhase(tr);h+='<button data-go="themen">'+esc(tLabel(tr))+(ph==="vor"?' · startet '+tDay(tr.start)+' '+tHm(tr.start):ph==="los"?' läuft':' ist vorbei · Ergebnis')+' ›</button>'}
+if(pl){var st=psState(pi);h+='<button data-go="team">🌸 Frühlings-Pass: '+st.done+' von '+pi.goal+' Feldern ›</button>'}
+$("nowBar").innerHTML=h}
+$("nowBar").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-go]"):null;if(b)goPg(b.getAttribute("data-go"))});
+
+/* ---------- Date-Bingo und Red-Flag-Bingo (allein / zu zweit auf einem Handy) ---------- */
+var REDF=["Kommt über 15 Minuten zu spät und sagt nicht Bescheid", "Redet nur über sich und fragt nichts zurück", "Ist unhöflich zum Personal", "Schaut ständig aufs Handy", "Sieht ganz anders aus als auf den Fotos", "Sagt „Ich bin nicht wie die anderen“", "Kommentiert, was du isst oder trinkst", "Akzeptiert ein Nein nicht gleich", "Fängt nach 10 Minuten mit Krypto oder Aktien an", "Weiß alles besser", "Macht sich über deinen Job oder dein Hobby lustig", "Redet schlecht über Freunde oder Familie", "Unterbricht dich ständig", "Bestellt für dich, ohne zu fragen"],GRNF=["Ist pünktlich oder sagt Bescheid", "Stellt Fragen und hört wirklich zu", "Merkt sich etwas, das du am Anfang erzählt hast", "Ist freundlich zum Personal", "Das Handy bleibt weg", "Bringt dich zum Lachen", "Lacht auch über sich selbst", "Erzählt begeistert von einem Hobby", "Respektiert sofort, wenn du etwas nicht willst", "Redet nett über Freunde und Familie", "Sieht aus wie auf den Fotos", "Schlägt ein nächstes Treffen vor", "Fragt, ob du gut nach Hause kommst", "Ist neugierig auf deine Meinung"],soloSel=-1,soloEndT=0;
+function pick(list,n){var a=list.slice(),r=[];while(r.length<n&&a.length)r.push(a.splice(rnd(a.length),1)[0]);return r}
+function soloStart(act){var now=Date.now(),o={act:act,vr:"",sea:seasonOf(new Date()),start:now,id:"solo-"+now.toString(36)};
+if(me.solo)soloArch(me.solo);
+if(act==="red"){o.red=pick(REDF,9).map(function(t){return{t:t,s:0}});o.grn=pick(GRNF,9).map(function(t){return{t:t,s:0}})}
+else{o.board=tripBoard(o);o.found=[];o.done=0;o.skips=3}
+me.solo=o;tripOpen=false;soloSel=-1;save();render();try{$("solo").scrollIntoView({block:"start"})}catch(e){}}
+function soloRes(o){var r=o.red.filter(function(c){return c.s}).length,g=o.grn.filter(function(c){return c.s}).length,line=tLines(o.red)>0,t;
+if(line)t="🚩 BINGO! Drei rote Flaggen in einer Reihe. Zeit für den Notfall-Anruf der besten Freundin 😅";
+else if(r===0&&g>=4)t="💚 Klingt wunderbar! Zweites Date? Unbedingt!";
+else if(r===0&&g===0)t="Noch keine Flaggen. Einfach mal genießen 🙂";
+else if(g>=r*2)t="💚 Zweites Date? Klingt gut!";
+else if(g>=r)t="🤔 Gemischte Gefühle. Vielleicht noch ein Kaffee zum Testen ☕";
+else if(r>=4)t="🚩 Die Flaggen wehen ziemlich rot. Lieber weiterziehen!";
+else t="🚩 Hmm, da ist noch Luft nach oben.";
+return{r:r,g:g,t:t}}
+function soloArch(o){if(!Array.isArray(me.trips))me.trips=[];var e={code:o.id,act:o.act,vr:"",sea:o.sea,start:o.start,end:Date.now(),name:"",place:0,of:0,rows:[]};
+if(o.act==="red"){var x=soloRes(o);if(!x.r&&!x.g)return;e.pts=x.r;e.unit="🚩";e.res=x.r+" 🚩 · "+x.g+" 💚";e.det=x.t}
+else{var n=o.done+o.board.filter(function(c){return c.s}).length;if(!n)return;e.pts=n;e.unit="geschafft";e.res="Gemeinsam "+n+(n===1?" Aufgabe":" Aufgaben")+" geschafft";e.det=n>=9?"Mindestens eine ganze Karte voll, stark! 💕":"Schöne Erinnerung an euer Date 💕"}
+me.trips.unshift(e);me.trips.sort(function(a,b){return b.start-a.start});me.trips=me.trips.slice(0,80)}
+function renderSolo(){var box=$("solo");if(!box||!me)return;var o=me.solo;if(!o||!ACTS[o.act]){box.innerHTML="";return}
+var h='<div class="tripBox"><h2>'+esc(tLabel(o))+'</h2><p class="tripSub">Seit '+esc(tDay(o.start))+' '+esc(tHm(o.start))+' Uhr</p>';
+if(o.act==="red"){var x=soloRes(o);
+h+='<p class="tripSub" style="margin:0">🤫 Nur auf deinem Handy, niemand sonst sieht es.</p>';
+h+='<h3 class="soloFlag">🚩 Red Flags: '+x.r+'</h3><div class="board">'+o.red.map(function(c,i){return '<button class="cell red" data-sr="'+i+'" aria-pressed="'+(c.s?'true':'false')+'"><span>'+(c.s?'🚩 ':'')+esc(c.t)+'</span></button>'}).join("")+'</div>';
+h+='<h3 class="soloFlag">💚 Green Flags: '+x.g+'</h3><div class="board">'+o.grn.map(function(c,i){return '<button class="cell grn" data-sg="'+i+'" aria-pressed="'+(c.s?'true':'false')+'"><span>'+(c.s?'💚 ':'')+esc(c.t)+'</span></button>'}).join("")+'</div>';
+h+='<p class="soloRes">'+esc(x.t)+'</p>';
+h+='<div class="btns"><button class="primary" data-so="share">Date-Bericht senden</button><button data-so="end">'+(soloEndT?'Wirklich beenden? Nochmal tippen':'Date beenden')+'</button></div>'}
+else{var n=o.done+o.board.filter(function(c){return c.s}).length;
+h+='<div class="tripPts"><span>Gemeinsam geschafft<br><small>'+o.board.filter(function(c){return c.s}).length+'/9 auf der Karte · '+tLines(o.board)+' Reihen</small></span><b>'+n+'</b></div>';
+h+='<div class="board">'+o.board.map(function(c,i){return '<button class="cell'+(i===soloSel?' sel':'')+'" data-sd="'+i+'" aria-pressed="'+(c.s?'true':'false')+'"><span>'+(c.s?'✓ ':'')+esc(c.t)+'</span></button>'}).join("")+'</div>';
+var c=o.board[soloSel];
+if(c){if(c.s)h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button data-so="undo">Zurücknehmen</button><button data-so="sclose">Schließen</button></div></div>';
+else h+='<div class="card"><p class="task">'+esc(c.t)+'</p><div class="btns"><button class="primary" data-so="seen">Geschafft 💕</button><button data-so="swap"'+(o.skips<1?' disabled':'')+'>Tauschen ('+o.skips+')</button></div><button data-so="sclose">Schließen</button></div>'}
+h+='<div class="btns"><button data-so="end" style="grid-column:1/-1">'+(soloEndT?'Wirklich beenden? Nochmal tippen':'Date beenden')+'</button></div>'}
+box.innerHTML=h+'</div>'}
+$("solo").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-sr],[data-sg],[data-sd],[data-so]"):null;if(!b||b.disabled)return;var o=me.solo;if(!o)return;
+if(b.hasAttribute("data-sr")||b.hasAttribute("data-sg")){var L=b.hasAttribute("data-sr")?o.red:o.grn,i=+b.getAttribute(b.hasAttribute("data-sr")?"data-sr":"data-sg"),before=tLines(o.red);L[i].s=L[i].s?0:1;
+if(L===o.red&&tLines(o.red)>before)bingo("Red-Flag-Bingo!","Drei rote Flaggen in einer Reihe 🚩",1);save();render();return}
+if(b.hasAttribute("data-sd")){var k=+b.getAttribute("data-sd");soloSel=soloSel===k?-1:k;render();return}
+var a=b.getAttribute("data-so"),c=o.board&&o.board[soloSel];
+if(a==="sclose"){soloSel=-1;render()}
+else if(a==="seen"&&c&&!c.s){var lb=tLines(o.board);c.s=1;o.found.push(c.t);soloSel=-1;
+if(o.board.every(function(x){return x.s})){o.done+=9;o.board=tripBoard(o,o.found);bingo("Karte voll!","Ihr seid ein tolles Team 💕 Neue Karte",2)}
+else if(tLines(o.board)>lb)bingo("Bingo!","Eine Reihe gemeinsam geschafft 💕",1);else toast("💕");save();render()}
+else if(a==="undo"&&c&&c.s){c.s=0;o.found=o.found.filter(function(t){return t!==c.t});soloSel=-1;save();render()}
+else if(a==="swap"&&c&&!c.s&&o.skips>0){var on=o.board.map(function(x){return x.t}),pool=tripPool(o).filter(function(t){return on.indexOf(t)<0&&o.found.indexOf(t)<0});if(!pool.length){toast("Keine weitere Aufgabe verfügbar");return}c.t=pool[rnd(pool.length)];o.skips--;soloSel=-1;save();render()}
+else if(a==="share"){var x=soloRes(o),t="Date-Bericht: "+x.r+" 🚩 und "+x.g+" 💚. Fazit: "+x.t;if(navigator.share)navigator.share({title:"Date-Bericht",text:t}).catch(function(){});else tripCopy(t)}
+else if(a==="end"){if(!soloEndT){soloEndT=setTimeout(function(){soloEndT=0;render()},4000);render();return}
+clearTimeout(soloEndT);soloEndT=0;soloArch(o);me.solo=null;soloSel=-1;save();render();toast("Gespeichert bei „Vergangene Runden“")}});
 /* ---------- Adventkalender und Tagestuerchen ---------- */
 var TMPADV={y:0,d:{}},advLast=null,advT=0;
 function advPreview(){return /[?&]advent=\d+/.test(location.search)}
@@ -1286,7 +1530,7 @@ var gone=false;try{gone=localStorage.getItem("friends-hint-v1")==="1"}catch(e){}
 h.hidden=sa||gone}
 $("hintX").onclick=function(){try{localStorage.setItem("friends-hint-v1","1")}catch(e){}$("homeHint").hidden=true};
 function teamStart(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}homeHint();if(me&&me.team){$("tName").value=me.team.name;pull()}else if(me&&me.name)$("tName").value=me.name}
-function start(){$("join").hidden=true;$("game").hidden=false;render();checkWeek();teamStart();tripStart();sleighFly(3700)}
+function start(){$("join").hidden=true;$("game").hidden=false;try{var sp=sessionStorage.getItem("friends-pg");if(sp)goPg(sp,true)}catch(e){}render();checkWeek();teamStart();tripStart();sleighFly(3700)}
 
 me=load();
 if(me&&Array.isArray(me.board)&&me.board.length===9){
