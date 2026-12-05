@@ -1418,8 +1418,10 @@ if(runCount()>=MAXRUN){toast("Höchstens "+MAXRUN+" Runden gleichzeitig. Schlie�
 if(act==="red"){o.red=pick(REDF,9).map(function(t){return{t:t,s:0}});o.grn=pick(GRNF,9).map(function(t){return{t:t,s:0}})}
 else{o.board=tripBoard(o);o.found=[];o.done=0;o.skips=3}
 me.solo=o;tripOpen=false;soloSel=-1;save();render();try{$("solo").scrollIntoView({block:"start"})}catch(e){}}
-function soloRes(o){var r=o.red.filter(function(c){return c.s}).length,g=o.grn.filter(function(c){return c.s}).length,line=tLines(o.red)>0,t;
-if(line)t="🚩 BINGO! Drei rote Flaggen in einer Reihe. Zeit für den Notfall-Anruf der besten Freundin 😅";
+function soloRes(o){var r=o.red.filter(function(c){return c.s}).length,g=o.grn.filter(function(c){return c.s}).length,line=tLines(o.red)>0,gline=tLines(o.grn)>0,t;
+if(line&&gline)t="🚩💚 Doppel-Bingo! Rote und grüne Flaggen in einer Reihe. Kompliziert … vielleicht noch ein Treffen zum Klären? 🤷";
+else if(line)t="🚩 BINGO! Drei rote Flaggen in einer Reihe. Zeit für den Notfall-Anruf der besten Freundin 😅";
+else if(gline)t="💚 GREEN-FLAG-BINGO! Drei grüne Flaggen in einer Reihe. Das klingt nach einem zweiten Date! 💕";
 else if(r===0&&g>=4)t="💚 Klingt wunderbar! Zweites Date? Unbedingt!";
 else if(r===0&&g===0)t="Noch keine Flaggen. Einfach mal genießen 🙂";
 else if(g>=r*2)t="💚 Zweites Date? Klingt gut!";
@@ -1451,8 +1453,8 @@ $("runList").addEventListener("click",function(e){var b=e.target.closest?e.targe
 if(v==="new"){me.openRun="";me.openSolo="";tripOpen=true;tFormDefaults();if(!tripForm.name)tripForm.name=me.tripName||(me.team&&me.team.name)||"";save();render();try{$("trip").scrollIntoView({block:"start"})}catch(x){}return}
 var k=v.slice(0,1),id=v.slice(2);if(k==="r")openRun(id);else openSolo(id)});
 $("solo").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-sr],[data-sg],[data-sd],[data-so]"):null;if(!b||b.disabled)return;var o=me.solo;if(!o)return;
-if(b.hasAttribute("data-sr")||b.hasAttribute("data-sg")){var L=b.hasAttribute("data-sr")?o.red:o.grn,i=+b.getAttribute(b.hasAttribute("data-sr")?"data-sr":"data-sg"),before=tLines(o.red);L[i].s=L[i].s?0:1;
-if(L===o.red&&tLines(o.red)>before)bingo("Red-Flag-Bingo!","Drei rote Flaggen in einer Reihe 🚩",1);save();render();return}
+if(b.hasAttribute("data-sr")||b.hasAttribute("data-sg")){var L=b.hasAttribute("data-sr")?o.red:o.grn,i=+b.getAttribute(b.hasAttribute("data-sr")?"data-sr":"data-sg"),before=tLines(L);L[i].s=L[i].s?0:1;
+if(tLines(L)>before){if(L===o.red)bingo("Red-Flag-Bingo!","Drei rote Flaggen in einer Reihe 🚩",1);else bingo("Green-Flag-Bingo!","Drei grüne Flaggen in einer Reihe 💚",1)}save();render();return}
 if(b.hasAttribute("data-sd")){var k=+b.getAttribute("data-sd");soloSel=soloSel===k?-1:k;render();return}
 var a=b.getAttribute("data-so"),c=o.board&&o.board[soloSel];
 if(a==="sclose"){soloSel=-1;render()}
